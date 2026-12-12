@@ -18,14 +18,14 @@ async function loadFonts() {
 
 const HOME_COPY: Record<Locale, { line: string; role: string; alt: string }> = {
   en: {
-    line: "I map the blind spots.",
-    role: "Cybersecurity · DevSecOps & GRC",
-    alt: "Jordan Turnaco, cybersecurity portfolio: I map the blind spots.",
+    line: "Build, harden, verify.",
+    role: "Security Engineering · DevSecOps · GRC",
+    alt: "Jordan Turnaco, security engineering and DevSecOps portfolio: build, harden, verify.",
   },
   fr: {
-    line: "Je cartographie les angles morts.",
-    role: "Cybersécurité · DevSecOps & GRC",
-    alt: "Jordan Turnaco, portfolio cybersécurité : je cartographie les angles morts.",
+    line: "Construire, durcir, vérifier.",
+    role: "Ingénierie Sécurité · DevSecOps · GRC",
+    alt: "Jordan Turnaco, portfolio ingénierie sécurité et DevSecOps : construire, durcir, vérifier.",
   },
 };
 

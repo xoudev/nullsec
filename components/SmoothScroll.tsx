@@ -1,21 +1,36 @@
 "use client";
 
-import { ReactLenis } from "lenis/react";
+import { useEffect, useRef } from "react";
+import { ReactLenis, type LenisRef } from "lenis/react";
+import { gsap } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-
-// NOTE: Lenis easing mirrors the CSS ease-out-expo curve — gives the
-// scroll a deliberate, editorial deceleration rather than a springy bounce.
-const ease = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
 
 interface SmoothScrollProps {
   children: React.ReactNode;
 }
 
+/**
+ * Single-clock Lenis + GSAP synchronization (the Awwwards gold standard):
+ * Lenis runs with `autoRaf: false` and is ticked directly by `gsap.ticker`
+ * with `lagSmoothing(0)`, guaranteeing zero frame lag between smooth scroll,
+ * pinned horizontal showcases, and scrubbed timelines.
+ */
 export function SmoothScroll({ children }: SmoothScrollProps) {
   const prefersReduced = useReducedMotion();
+  const lenisRef = useRef<LenisRef>(null);
 
-  // When the user prefers reduced motion, skip Lenis entirely so the
-  // browser handles scroll natively — no JS overhead, no animation.
+  useEffect(() => {
+    if (prefersReduced) return;
+    const update = (time: number) => {
+      lenisRef.current?.lenis?.raf(time * 1000);
+    };
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(update);
+    };
+  }, [prefersReduced]);
+
   if (prefersReduced) {
     return <>{children}</>;
   }
@@ -23,12 +38,12 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
   return (
     <ReactLenis
       root
+      ref={lenisRef}
       options={{
-        // duration + easing drive the scroll; a lerp option would be dead code
-        // here (Lenis prefers the duration/easing pair when both are given).
-        duration: 1.2,
+        autoRaf: false,
+        lerp: 0.09,
         smoothWheel: true,
-        easing: ease,
+        wheelMultiplier: 1.0,
       }}
     >
       {children}

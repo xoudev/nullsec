@@ -25,7 +25,7 @@ export function SectionShortcuts() {
       const id = e.key.padStart(2, "0");
       const section = document.querySelector<HTMLElement>(`[data-section-id="${id}"]`);
       if (!section) return;
-      if (!prefersReduced && lenisRef.current) lenisRef.current.scrollTo(section, { offset: 0 });
+      if (!prefersReduced && lenisRef.current) lenisRef.current.scrollTo(section, { offset: 0, duration: 1.05 });
       else section.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
     };
     window.addEventListener("keydown", onKey);

@@ -2,9 +2,9 @@
 
 > **Securing what others overlook.**
 
-**NULLSEC** est le portfolio personnel de [Jordan Turnaco](https://nullsec.fr), étudiant en cybersécurité, alternant SMSI et développeur. Le site présente un profil situé à l'intersection de la sécurité défensive, de la GRC, du DevSecOps et de l'ingénierie produit.
+**NULLSEC** est le portfolio personnel de [Jordan Turnaco](https://nullsec.fr), ingénieur sécurité / DevSecOps en devenir, alternant SMSI et PMO ISO 27001 chez Arvato, et étudiant en Mastère Expert Cybersécurité à Guardia Cybersecurity School. Le site présente un profil centré sur l'ingénierie sécurité, le DevSecOps (IaC cloud, durcissement conteneurs, CI/CD, secrets éphémères, AppSec), la sécurité réseau et la gouvernance SMSI / ISO 27001.
 
-Ce n'est pas un CV posé sur une page. C'est une interface éditoriale pensée comme un dossier de terrain : les expériences sont contextualisées, les projets sont documentés, les compétences sont reliées à des preuves et chaque détail de l'interface sert la même idée : regarder là où le système laisse une ouverture.
+Ce n'est pas un CV posé sur une page. C'est une interface éditoriale pensée comme un dossier de terrain : les expériences sont contextualisées, les projets sont reliés à leurs schémas d'architecture et à leur code source, les compétences pointent vers des preuves concrètes et chaque note technique expose autant les arbitrages que les limites assumées.
 
 [Voir le portfolio](https://nullsec.fr) · [Profil GitHub](https://github.com/xoudev) · [Profil LinkedIn](https://www.linkedin.com/in/jordan-turnaco)
 
@@ -14,134 +14,130 @@ Ce n'est pas un CV posé sur une page. C'est une interface éditoriale pensée c
 
 NULLSEC rassemble en un seul endroit :
 
-- un parcours professionnel centré sur le **SMSI**, la gestion des risques, la conformité et la protection des systèmes ;
-- des études de cas sur des produits, des architectures et des travaux de sécurité ;
-- des dispatches, notes courtes et réflexions techniques ;
-- un espace off-duty qui montre les centres d'intérêt au-delà du travail ;
-- un CV bilingue généré depuis les mêmes données que le site ;
-- des documents de projet consultables dans un lecteur intégré ;
-- une expérience entièrement disponible en **français** et en **anglais**.
-
-Le portfolio s'adresse à la fois aux recruteurs qui veulent comprendre rapidement un parcours et aux lecteurs techniques qui veulent aller au-delà d'une liste de mots-clés.
+- un parcours orienté **ingénierie sécurité / DevSecOps** appuyé sur une pratique réelle en **SMSI et PMO ISO 27001** (4 sites, plus de 300 collaborateurs) ;
+- un **showcase éditorial plein écran** de 9 dossiers techniques (DevSecOps, cloud Azure, AppSec, architecture Zero Trust, GRC, homelab, audit matériel), chacun muni de son étude de cas et de schémas d'architecture interactifs ;
+- 5 **dépêches techniques** ancrées dans les projets réels (OIDC GitHub vers Entra ID sans secret, durcissement conteneur Vault/Chainguard/seccomp et transition Kubernetes, PMO ISO 27001 terrain, CSNA Stormshield, posture Zero Trust) ;
+- un suivi transparent des **habilitations et certifications** : CSNA obtenue (mars 2026, 80 %) et trajectoire ciblée **AZ-104**, **SC-500** et **CKA** ;
+- un **CV bilingue d'une page A4** généré en Typst depuis les mêmes données typées que le site ;
+- des documents PDF consultables dans un lecteur interne dédié ;
+- une expérience complète en **français** (`/fr`) et en **anglais** (`/en`).
 
 ## Les sections du portfolio
 
-La page d'accueil est organisée comme une progression, du signal d'identité vers les preuves :
+La page d'accueil est organisée en chapitres plein écran avec navigation clavier, palette de commandes (`⌘K`) et rail de progression :
 
 | Section | Rôle |
 |---|---|
-| **Identity** | Positionnement, bio et première impression. |
-| **Key figures** | Repères rapides sur le parcours et les domaines travaillés. |
-| **Experience** | Expériences professionnelles, missions et résultats. |
-| **Fieldwork** | Travail concret en sécurité, infrastructure et analyse. |
-| **Toolkit** | Compétences regroupées par domaines, avec liens vers les projets qui les illustrent. |
-| **Clearance** | Certifications obtenues et objectifs en cours. |
-| **About** | Formation, langues et trajectoire. |
-| **Dispatches** | Articles, notes et observations techniques. |
-| **Off duty** | Intérêts personnels présentés comme une exploration interactive. |
-| **Handshake** | Contact et points d'entrée vers les profils externes. |
+| **Entry Gate** | Écran d'entrée quotidien 50/50 (avec ou sans son) et transition GSAP chorégraphiée vers le hero. |
+| **01 · Identity** | Positionnement ingénieur sécurité / DevSecOps, matrice WebGL Flip-Dot interactive (OGL) et scan périmétrique. |
+| **02 · Key figures & Experience** | Repères clés et frise chronologique animée au scroll (Arvato PMO ISO 27001, AaliaTech, Minkey). |
+| **03 · Fieldwork** | Showcase éditorial 100svh des 9 projets sécurité/DevSecOps avec schémas animés et liens directs vers les dossiers. |
+| **04 · Toolkit** | Compétences regroupées par domaines (DevSecOps, Cloud/IaC, Infrastructure, AppSec, GRC, Kubernetes en montée) reliées aux preuves. |
+| **05 · Clearance** | Certificat CSNA vérifiable (PDF intégré) et feuille de route AZ-104, SC-500, CKA avec radar de couverture. |
+| **06 · About** | Fiche synthétique : formation (Guardia, EPSI), langues et trajectoire vers sept. 2028. |
+| **07 · Dispatches** | 5 notes techniques et retours de terrain classés par domaine (`CLOUD · IAC · OIDC`, `DEVSECOPS · CONTENEURS`, `PMO · ISO 27001`, `RÉSEAU · CSNA`, `ARCHITECTURE · ZERO TRUST`). |
+| **08 · Off duty** | Centres d'intérêt présentés via une lunette optique interactive. |
+| **09 · Handshake** | Terminal de contact, clé PGP publique et liens vers GitHub, LinkedIn et CV PDF. |
 
-Les projets importants disposent de leur propre étude de cas, avec contexte, rôle, livrables, statut, stack, documents, liens et parfois une vidéo. Les contenus ne sont pas décoratifs : ils expliquent les décisions, les limites et les garanties de chaque projet.
+## Projets phares
 
-## Projets mis en avant
+Les contenus de `content/work.ts` alimentent à la fois la vitrine, les études de cas, les schémas d'architecture interactifs (`content/architecture.ts`) et le CV compilé.
 
-Les contenus de `content/work.ts` alimentent à la fois les cartes du site, les pages d'études de cas et le CV compilé.
+### Hardened Flask App
 
-### TORON
+Lab DevSecOps open-source centré sur la chaîne de sécurité autour d'une API Flask : identifiants PostgreSQL dynamiques (TTL 1 h, `SELECT` uniquement) délivrés à chaque requête par HashiCorp Vault, conteneur multi-stage Chainguard non-root (UID 65532) épinglé par digest SHA-256, `read_only`, `cap_drop: ALL`, profil seccomp custom, trois réseaux Docker isolés et pipeline CI en 5 jobs (Gitleaks, Hadolint, Trivy, Ruff, Pytest, Semgrep, intégration Compose et OWASP ZAP DAST) avec exceptions `.trivyignore` datées.
 
-Plateforme de conformité pour PME et ETI. Son modèle relie les contrôles internes aux exigences de plusieurs référentiels afin qu'une même preuve puisse couvrir ISO 27001, NIS2 et les questionnaires de sécurité clients. Le projet explore notamment les règles métier, la traçabilité, l'intégrité des exports et l'isolation multi-tenant par PostgreSQL RLS.
+### Hardened Azure Infrastructure
 
-### HUNE
+Zone d'atterrissage Azure écrite en Terraform 1.17 et livrée via un pipeline GitHub Actions durci : fédération OIDC vers Entra ID (zéro secret statique, vérifié par suppression du secret client), state distant authentifié par Entra ID (`use_azuread_auth`), PostgreSQL Flexible Server 16 privé sans IP publique derrière DNS privé, Key Vault en refus par défaut et séparation stricte entre runner GitHub jetable (contrôles statiques + Trivy) et runner VPS dédié (plan/apply).
 
-Plateforme de gestion de parc pensée autour d'un scénario où le serveur RMM devient lui-même un outil d'attaque. L'architecture étudie la double signature Ed25519, le mTLS, les accès distants sans port entrant et les limites à imposer à un serveur compromis.
+### HUNE & TORON
 
-Le portfolio présente également des travaux liés au reverse engineering, à l'analyse embarquée, à l'infrastructure, au développement web et mobile ainsi qu'à la conception de produits de sécurité.
+- **HUNE** : spécification d'un RMM sécurisé dès la conception face au scénario Kaseya VSA (double signature Ed25519 hors ligne via clé matérielle, enrôlement mTLS `step-ca`, accès distant gRPC sortant sans port entrant, séparation des rôles).
+- **TORON** : plateforme de conformité multi-référentiels (ISO 27001, NIS2, RGPD) conçue autour d'un modèle « prouver une fois, couvrir tout » et d'une isolation multi-tenant par PostgreSQL RLS.
+
+Le portfolio couvre également **CyberLearn** (plateforme d'apprentissage sécurité full-stack avec autorisation PostgreSQL RLS), un dossier **Architecture Zero Trust** (EBIOS RM, 11 VLANs en refus par défaut, AD hybride en tiering, Wazuh XDR), un **audit cryptographique embarqué STM32**, un **homelab Proxmox VE** et une étude **GRC spatiale**.
 
 ## Stack technique
 
-### Application
+### Application et rendu
 
-- **Next.js 16** avec App Router, Server Components et génération statique des routes connues ;
-- **React 19** pour les îlots véritablement interactifs ;
-- **TypeScript** pour typer le contenu, les routes localisées et les contrats entre composants ;
-- **Tailwind CSS v4** et CSS natif pour le système visuel et les comportements responsifs ;
-- **ESLint 9** et la configuration Next.js pour maintenir la qualité du code.
+- **Next.js 16.4** (App Router, Server Components, génération statique complète des routes localisées, sitemap, robots, RSS et Open Graph) ;
+- **React 19** et **TypeScript 5.9** ;
+- **Tailwind CSS v4** et CSS natif pour le système de tokens, les transitions et les grilles ;
+- **OGL** pour la matrice GPU WebGL2/WebGL1 Flip-Dot interactive du hero (ping-pong FBO, traînée cinétique, vague synchronisée au scroll, repli gracieux hors WebGL) ;
+- **ESLint 9** avec `eslint-config-next`.
 
-### Motion et expérience
+### Motion et navigation
 
-- **GSAP** pour les révélations, transitions et séquences de scroll ;
-- **Lenis** pour un défilement fluide contrôlé ;
-- pause des animations hors écran et prise en charge de `prefers-reduced-motion` ;
-- curseur personnalisé, HUD de scan, ticker de boot et navigation par raccourcis de sections ;
-- contrôle audio optionnel avec bootstrap différé ;
-- lecteur vidéo maison pour les médias locaux et YouTube.
+- **GSAP 3.15** (`ScrollTrigger`) et **Lenis 1.3** synchronisés sur un unique ticker ;
+- **EntryGate** quotidien (stocké dans `localStorage` par date locale, rejouable via `?intro=1` ou `⌘K`) permettant de choisir l'expérience avec ou sans son avant une transition en trois temps vers le hero ;
+- **ScrollChoreography** : snap contrôlé par chapitre sur les sections plein écran (`100svh`), défilement libre dans les sections longues et rail de frise chronologique synchronisé au scroll ;
+- **Floating Corner HUD**, rail de chapitres, tiroir d'index latéral et **Command Palette (`⌘K`)** sans barre de navigation encombrante ;
+- curseur micro-cubes sur mesure avec inversion automatique sur surface orange, synthèse audio Web Audio optionnelle, pause hors écran et respect complet de `prefers-reduced-motion`.
 
-Les effets restent une couche d'expression : le contenu principal est rendu dans le HTML et reste lisible sans attendre une séquence de boot ou une animation.
+### Données, CV et CI/CD
 
-### Données et contenus
+- `profile.ts` et `content/*.ts` comme sources uniques typées (`{ en, fr }`) alimentant le site, le flux RSS (`/feed.xml`) et les CV ;
+- `scripts/build-cv.mjs` + `cv/cv.typ` compilant les CV FR (`/cv.pdf`) et EN (`/cv-en.pdf`) en **Typst** sur strictement 1 page A4 ;
+- pipeline **GitHub Actions** (`.github/workflows/ci.yml`) durci : `permissions: contents: read`, actions tierces épinglées par SHA complet de commit, scan de secrets **Gitleaks**, `npm audit --omit=dev --audit-level=high`, lint et build de production.
 
-- fichiers TypeScript typés dans `content/` pour les projets, dispatches, compétences, clearances et contenus off-duty ;
-- `profile.ts` comme source unique pour l'identité, les expériences, la formation, les certifications, les liens et les langues ;
-- contenu localisé sous la forme `{ en, fr }`, avec routes indexables `/en` et `/fr` ;
-- génération des métadonnées, sitemaps, robots, flux RSS et images Open Graph depuis l'application ;
-- validation des relations entre compétences, projets et éléments exportés dans le CV.
-
-### Documents et CV
-
-Le CV est traité comme du code : `scripts/build-cv.mjs` récupère les données de `profile.ts` et `content/work.ts`, prépare les variantes linguistiques et compile le document Typst dans les deux langues. Les URLs publiques historiques sont conservées pour la version française, tandis que la version anglaise dispose de son propre fichier.
-
-Le même principe s'applique aux documents de projets : ils sont référencés dans les données, affichés avec une couverture et ouverts dans un lecteur interne via les routes `/docs` localisées.
-
-## Architecture de l'interface
+## Architecture du dépôt
 
 ```text
 app/
-├── [locale]/             Pages localisées en français et en anglais
-│   ├── page.tsx          Portfolio principal
-│   ├── work/[slug]/      Études de cas
-│   ├── dispatches/[slug]/ Articles et dispatches
-│   └── docs/[doc]/       Lecture des documents PDF
-├── feed.xml/             Flux RSS
-└── opengraph-image.tsx   Images sociales générées
+├── [locale]/                 Pages localisées /en et /fr
+│   ├── page.tsx              Portfolio principal
+│   ├── work/ & work/[slug]/  Archive et études de cas + schémas interactifs
+│   ├── dispatches/           Archive et articles techniques
+│   └── docs/[doc]/           Lecteur PDF interne (CV, CSNA, spécifications)
+├── feed.xml/                 Flux RSS 2.0 généré depuis content/dispatches.ts
+└── opengraph-image.tsx       Cartes Open Graph dynamiques
 
 components/
-├── sections/             Sections éditoriales du portfolio
-├── Reveal, PageTransition Révélations et transitions
-└── audio, vidéo, HUD      Contrôles d'interface et médias
+├── sections/                 Chapitres éditoriaux (Identity à Handshake)
+├── EntryGate.tsx             Porte d'entrée quotidienne 50/50 + choix audio
+├── HeroFluidCanvas.tsx       Matrice GPU Flip-Dot interactive (OGL WebGL)
+├── DossierGrid.tsx           Showcase éditorial 100svh (index + scène animée)
+├── ArchitectureDiagram.tsx   Schémas d'architecture interactifs liés à GitHub
+├── CommandPalette.tsx        Palette de commandes globale (⌘K)
+├── ScrollChoreography.tsx    Snap par chapitre et animations ScrollTrigger
+└── ScanHUD.tsx               HUD d'angle, rail de chapitres et tiroir d'index
 
-content/                  Source typée des contenus publiés
-lib/                      Internationalisation, SEO, GSAP, documents et audio
-cv/                       Template Typst, données et polices du CV
-public/                   Médias, polices, documents et fichiers publics
+content/                      Données typées (work, dispatches, toolkit, clearances, architecture)
+lib/                          i18n, SEO, dossiers, GSAP, documents, audio
+cv/                           Template Typst, données JSON générées et polices
+docs/                         Documentation opérationnelle (OPS.md)
+scripts/                      Compilation des CV Typst (build-cv.mjs)
 ```
 
-La page d'accueil est principalement rendue côté serveur. Seuls les éléments qui ont réellement besoin d'un état navigateur ou d'une interaction sont envoyés comme composants client : toolkit, radar de clearance, terminal, audio, navigation et quelques contrôles visuels.
+## Développement local
+
+```bash
+npm ci
+npm run dev
+```
+
+Pour vérifier avant une PR (identique à la CI) :
+
+```bash
+npm audit --omit=dev --audit-level=high
+npm run lint
+npm run build
+```
 
 ## Direction visuelle
 
-NULLSEC utilise une grammaire visuelle volontairement limitée : quatre couleurs, aucune surcharge décorative et une hiérarchie qui rappelle les interfaces de contrôle et les dossiers techniques.
+La direction artistique complète et les seuils de contraste WCAG AA sont documentés dans [`DESIGN.md`](./DESIGN.md). Palette stricte de quatre couleurs sans dégradés, coins à `0px` :
 
-| Token | Valeur actuelle | Usage |
+| Token | Valeur | Usage |
 |---|---|---|
-| `--color-void` | `#0F0F12` | Fond et surfaces sombres |
-| `--color-bone` | `#F2EFE8` | Texte principal et panneaux clairs |
-| `--color-blood` | `#FF6B1A` | Accent, focus et états actifs |
+| `--color-void` | `#0F0F12` | Fond sombre principal et encre sur surface claire |
+| `--color-bone` | `#F2EFE8` | Texte principal et chapitres inversés |
+| `--color-blood` | `#FF6B1A` | Accent unique (signaux, focus, états actifs, CTA) |
 | `--color-ash` | `#8A8A8A` | Métadonnées et texte secondaire |
 
-La typographie combine **Instrument Serif** pour les titres expressifs, **Inter** pour le texte courant et **JetBrains Mono** pour les labels, compteurs et informations d'interface. La palette et les contrastes sont définis dans `app/globals.css`, avec des états de focus visibles et une skip link pour la navigation clavier.
-
-## Principes de conception
-
-- **Le contenu avant l'effet** : le HTML porte le message ; les animations le mettent en scène.
-- **Les compétences doivent avoir une preuve** : le toolkit relie les domaines aux expériences et aux projets associés.
-- **La précision plutôt que le vernis** : chaque étude de cas expose aussi ses contraintes, son statut et ce que le produit ne prétend pas être.
-- **Une seule source de vérité** : le site et le CV lisent les mêmes données typées.
-- **Accessibilité et performance** : rendu serveur, composants clients limités, focus visibles, pause hors écran et respect de la réduction des mouvements.
-- **Bilingue par conception** : le français et l'anglais sont des routes distinctes, pas un texte changé au dernier moment dans le navigateur.
-
-## Identité du projet
-
-NULLSEC signifie ici un espace où l'on examine ce qui n'est pas immédiatement visible : les hypothèses, les frontières, les contrôles et les petits écarts qui deviennent des failles. Le site applique cette logique à son propre récit : il ne se contente pas d'affirmer une compétence, il montre le contexte dans lequel elle a été utilisée.
+Typographie : **Instrument Serif** (titres éditoriaux), **Inter** (texte courant) et **JetBrains Mono** (indices, commandes, tags et télémétrie).
 
 ## Licence
 

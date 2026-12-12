@@ -15,21 +15,21 @@ export function generateStaticParams() {
 const COPY = {
   en: {
     title: "Dispatches",
-    metaTitle: "Dispatches, field notes on security",
-    heading: "Notes from the noise floor.",
+    metaTitle: "Technical notes and field write-ups",
+    heading: "Technical notes and field write-ups.",
     intro:
-      "Short field notes on the parts of security that rarely get written down: what a control actually costs, what a certification actually tests, what the second line actually does.",
-    description: `Field notes by ${profile.fullName} on second-line GRC, what certifications really test, the limits of EDR and Zero Trust as a posture.`,
+      "Practical field notes on DevSecOps, secretless Azure IaC, container hardening, ISO 27001 PMO, Stormshield firewalling, and Zero Trust architecture.",
+    description: `Technical field notes by ${profile.fullName} on DevSecOps, Azure OIDC and Terraform, container hardening with Vault, ISO 27001 PMO, firewall operations, and Zero Trust.`,
     aria: "Writing",
     read: "read",
   },
   fr: {
     title: "Dépêches",
-    metaTitle: "Dépêches, notes de terrain en cybersécurité",
-    heading: "Des notes prises au ras du bruit.",
+    metaTitle: "Retours d'expérience et notes techniques",
+    heading: "Retours d'expérience et notes techniques.",
     intro:
-      "Notes de terrain sur ce qui s'écrit rarement en sécurité : ce qu'un contrôle coûte vraiment, ce qu'une certification teste vraiment, ce que fait vraiment la seconde ligne.",
-    description: `Notes de terrain de ${profile.fullName} sur la GRC de seconde ligne, ce que testent vraiment les certifications, les limites des EDR et le Zero Trust.`,
+      "Notes de terrain sur le DevSecOps, l'IaC Azure sans secret, le durcissement conteneur, le PMO ISO 27001, le pare-feu Stormshield et l'architecture Zero Trust.",
+    description: `Notes techniques de ${profile.fullName} sur le DevSecOps, Terraform et OIDC sur Azure, le durcissement conteneur avec Vault, le PMO ISO 27001, les pare-feu et le Zero Trust.`,
     aria: "Écrits",
     read: "de lecture",
   },
@@ -177,19 +177,21 @@ export default async function DispatchesIndexPage({
           <li key={post.slug} style={{ borderTop: "1px solid rgba(107,107,107,0.2)" }}>
             <Link href={localePath(l, `/dispatches/${post.slug}`)} className="dispatch-row">
               <div style={{ flex: 1, minWidth: 0 }}>
-                {/* Date + read time */}
+                {/* Domain tag + date + read time */}
                 <div
-                  aria-hidden="true"
                   style={{
                     display: "flex",
-                    gap: "1.5rem",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "0.75rem 1.25rem",
                     fontFamily: "var(--font-jetbrains-mono)",
                     fontSize: "0.75rem",
                     color: "var(--color-ash)",
                     letterSpacing: "0.06em",
-                    marginBottom: "0.75rem",
+                    marginBottom: "0.65rem",
                   }}
                 >
+                  <span className="dispatch-tag">{post.tag[l]}</span>
                   <time dateTime={post.date}>{formatDate(post.date, l)}</time>
                   <span>{post.readTime} {c.read}</span>
                 </div>

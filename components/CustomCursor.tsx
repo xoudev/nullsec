@@ -30,10 +30,13 @@ function lockable(el: Element): boolean {
   return el.getBoundingClientRect().height <= window.innerHeight * 0.35;
 }
 
+const TRAIL_COUNT = 12;
+
 export function CustomCursor() {
   const frameRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const trailRefs = useRef<(HTMLDivElement | null)[]>([]);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -65,6 +68,7 @@ export function CustomCursor() {
       x: mouse.x, y: mouse.y, w: BASE, h: BASE,
       dx: mouse.x, dy: mouse.y, dotScale: 1, press: 1, opacity: 0,
     };
+    const trail = Array.from({ length: TRAIL_COUNT }, () => ({ x: mouse.x, y: mouse.y }));
 
     const kindLabel = (el: Element): string => {
       const custom = (el as HTMLElement).dataset?.cursor;
@@ -151,15 +155,15 @@ export function CustomCursor() {
       }
       speed *= 0.9;
 
-      const ease = locked ? 0.2 : 0.24;
+      const ease = locked ? 0.28 : 0.34;
       cur.x = lerp(cur.x, tx, ease);
       cur.y = lerp(cur.y, ty, ease);
-      cur.w = lerp(cur.w, tw, 0.2);
-      cur.h = lerp(cur.h, th, 0.2);
-      cur.press = lerp(cur.press, pressed ? 0.82 : 1, 0.25);
-      cur.dotScale = lerp(cur.dotScale, locked ? 0 : 1, 0.25);
-      cur.dx = lerp(cur.dx, mouse.x, 0.4);
-      cur.dy = lerp(cur.dy, mouse.y, 0.4);
+      cur.w = lerp(cur.w, tw, 0.28);
+      cur.h = lerp(cur.h, th, 0.28);
+      cur.press = lerp(cur.press, pressed ? 0.84 : 1, 0.32);
+      cur.dotScale = lerp(cur.dotScale, locked ? 0 : 1, 0.32);
+      cur.dx = lerp(cur.dx, mouse.x, 0.62);
+      cur.dy = lerp(cur.dy, mouse.y, 0.62);
       const shown = revealed && !fullscreen;
       cur.opacity = lerp(cur.opacity, shown ? 1 : 0, 0.15);
 
@@ -173,10 +177,34 @@ export function CustomCursor() {
         `translate(${cur.dx}px, ${cur.dy}px) translate(-50%, -50%) scale(${cur.dotScale})`;
       dot.style.opacity = `${cur.opacity}`;
 
-      // Sleep once everything has caught up with its target. The loop used to
-      // run every frame for the life of the tab, rewriting the same styles on
-      // a pointer that had not moved; any input or scroll wakes it again.
+      // Spring-chained micro-cube trail behind the cursor
+      let trailSettled = true;
+      let prevX = cur.dx;
+      let prevY = cur.dy;
+      for (let i = 0; i < TRAIL_COUNT; i++) {
+        const pt = trail[i];
+        const follow = i === 0 ? 0.38 : 0.31;
+        pt.x = lerp(pt.x, prevX, follow);
+        pt.y = lerp(pt.y, prevY, follow);
+        const gap = Math.hypot(prevX - pt.x, prevY - pt.y);
+        if (gap > 0.2) trailSettled = false;
+
+        const el = trailRefs.current[i];
+        if (el) {
+          const fade = 1 - i / TRAIL_COUNT;
+          const distVis = Math.min(1, gap / 5.5);
+          const vis = cur.opacity * cur.dotScale * fade * distVis * 0.92;
+          const sc = 0.5 + 0.5 * distVis;
+          el.style.transform = `translate(${pt.x}px, ${pt.y}px) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
+          el.style.opacity = `${vis.toFixed(3)}`;
+        }
+        prevX = pt.x;
+        prevY = pt.y;
+      }
+
+      // Sleep once everything has caught up with its target.
       const settled =
+        trailSettled &&
         Math.abs(cur.x - tx) < 0.1 && Math.abs(cur.y - ty) < 0.1 &&
         Math.abs(cur.w - tw) < 0.1 && Math.abs(cur.h - th) < 0.1 &&
         Math.abs(cur.dx - mouse.x) < 0.1 && Math.abs(cur.dy - mouse.y) < 0.1 &&
@@ -264,19 +292,44 @@ export function CustomCursor() {
         />
       </div>
 
-      {/* Inner dot — brand accent, always blood-red. */}
+      {/* Spring-chained micro-cube trail following pointer movement */}
+      {Array.from({ length: TRAIL_COUNT }).map((_, i) => {
+        const size = Math.max(2, Math.round((5 - i * 0.28) * 10) / 10);
+        const isCore = i < 5;
+        return (
+          <div
+            key={i}
+            ref={(el) => { trailRefs.current[i] = el; }}
+            aria-hidden="true"
+            className="custom-cursor custom-cursor-cube"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              zIndex: 9998,
+              width: size,
+              height: size,
+              backgroundColor: isCore ? "var(--color-blood)" : "var(--color-bone)",
+              pointerEvents: "none",
+              willChange: "transform, opacity",
+              opacity: 0,
+            }}
+          />
+        );
+      })}
+
+      {/* Inner square cube — brand accent, strict 0px NULLSEC geometry. */}
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="custom-cursor"
+        className="custom-cursor custom-cursor-dot"
         style={{
           position: "fixed",
           top: 0,
           left: 0,
           zIndex: 9999,
-          width: 6,
-          height: 6,
-          borderRadius: "50%",
+          width: 5,
+          height: 5,
           backgroundColor: "var(--color-blood)",
           pointerEvents: "none",
           willChange: "transform, opacity",

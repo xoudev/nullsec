@@ -1,28 +1,27 @@
 "use client";
 
 import { useEffect } from "react";
-import { unlockAudio, preloadSound, playAmbient } from "@/lib/audio";
+import { unlockAudio, preloadSound, playAmbient, getMuted } from "@/lib/audio";
 
 /**
- * Initialises audio on the first user gesture of every page load. Browsers
- * keep an AudioContext suspended until a real gesture, so without this every
- * sound silently no-ops. A single pointerdown/keydown anywhere unlocks the
- * context, preloads the click sound and starts the ambient loop (all
- * idempotent).
- *
- * There is no boot gate any more to own the ambient start, so this is the
- * only place that starts it, on every route alike.
+ * Initialises audio on the first user gesture when the EntryGate is not open.
+ * While EntryGate is active (`data-entry-pending="1"`), EntryGate owns the
+ * explicit audio consent choice so clicking "Enter muted" never triggers a
+ * brief audio burst before muting.
  */
 export function AudioBootstrap() {
   useEffect(() => {
     let done = false;
     const init = () => {
       if (done) return;
+      if (document.documentElement.dataset.entryPending === "1") return;
       done = true;
       try {
         unlockAudio();
         void preloadSound("/click.mp3");
-        void playAmbient("/sound.mp3");
+        if (!getMuted()) {
+          void playAmbient("/sound.mp3");
+        }
       } catch {
         // Audio is optional — never let it break interaction.
       }

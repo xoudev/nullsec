@@ -1,69 +1,78 @@
 import Link from "next/link";
 import { profile } from "@/profile";
 import { clearances } from "@/content/clearances";
-import { work } from "@/content/work";
 import { getT } from "@/lib/i18n-static";
 import type { Locale } from "@/lib/locale";
 
 /**
- * Five figures right under the hero, so the first scroll answers "what has
- * this person actually done" before any slogan does.
+ * Five verifiable figures right under the hero, set on an inverted bone
+ * audit-sheet surface to break the dark vertical rhythm (RHYTHM 3) and anchor
+ * the Security Engineering / DevSecOps positioning immediately.
  *
- * Set as type, not as dashboard cards: a serif numeral and a mono caption, the
- * same pairing the rest of the page uses. Every figure is read from the data
- * it summarises or must match it word for word:
- * - 5 and 28: the first Arvato bullet in profile.ts ("5 analyses de risques
- *   EBIOS RM ... dont une de 28 scénarios");
- * - the score: the obtained clearance in content/clearances.ts;
- * - the products: work items that exist, linked to their case studies;
- * - the date: profile.available.
- * Not a <section>: it has no number, no place in the HUD index, and the
- * section shortcuts must keep counting nine.
+ * Every figure maps directly to a verifiable artefact in the portfolio:
+ * - 0: zero static secrets between GitHub Actions and Azure (OIDC federation);
+ * - 7: blocking security controls in hardened-flask-app CI (Gitleaks, Hadolint,
+ *      Trivy, Ruff, Pytest, Semgrep, OWASP ZAP);
+ * - 80%: Stormshield CSNA exam score (content/clearances.ts);
+ * - 5: EBIOS RM risk analyses led at Arvato (profile.ts);
+ * - Sept 2028: full-time availability (profile.available).
  */
-
-const PRODUCTS: { slug: string; name: string }[] = [
-  { slug: "toron", name: "Toron" },
-  { slug: "hune", name: "Hune" },
-  { slug: "cyberlearn", name: "CyberLearn" },
-].filter((p) => work.some((w) => w.slug === p.slug));
 
 const held = clearances.find((c) => c.status === "GRANTED" && c.score);
 
 export function KeyFigures({ l }: { l: Locale }) {
   const { t, tr, lp } = getT(l);
 
-  // "80%" in the data; French sets a narrow no-break space before the sign.
   const score = held?.score ? tr(held.score, held.score.replace("%", "\u202F%")) : null;
 
   const figures: { value: string; label: React.ReactNode }[] = [
-    { value: "5", label: tr("EBIOS RM risk analyses at Arvato", "analyses de risques EBIOS RM chez Arvato") },
-    { value: "28", label: tr("risk scenarios in one of them", "scénarios de risque dans l'une d'elles") },
-    ...(score ? [{ value: score, label: tr("on the Stormshield CSNA", "à la certification CSNA Stormshield") }] : []),
     {
-      value: String(PRODUCTS.length),
+      value: "0",
       label: (
         <>
-          {tr("products designed: ", "produits conçus : ")}
-          {PRODUCTS.map((p, i) => (
-            <span key={p.slug}>
-              {i > 0 && ", "}
-              <Link href={lp(`/work/${p.slug}`)} className="key-figures-link">
-                {p.name}
-              </Link>
-            </span>
-          ))}
+          {tr("long-lived secrets between GitHub and Azure (", "secret longue durée entre GitHub et Azure (")}
+          <Link href={lp("/work/hardened-azure-infrastructure")} className="key-figures-link">
+            {tr("OIDC", "OIDC")}
+          </Link>
+          {")"}
         </>
       ),
     },
-    { value: t(profile.available), label: tr("available full-time", "disponible en CDI") },
+    {
+      value: "7",
+      label: (
+        <>
+          {tr("blocking CI security gates in ", "contrôles CI sécurité bloquants sur ")}
+          <Link href={lp("/work/hardened-flask-app")} className="key-figures-link">
+            Hardened Flask App
+          </Link>
+        </>
+      ),
+    },
+    ...(score
+      ? [{ value: score, label: tr("on the Stormshield CSNA exam", "à la certification CSNA Stormshield") }]
+      : []),
+    {
+      value: "5",
+      label: tr("EBIOS RM risk analyses delivered at Arvato", "analyses de risques EBIOS RM menées chez Arvato"),
+    },
+    {
+      value: t(profile.available),
+      label: tr("available full-time (apprentice @ Arvato)", "disponible en CDI (alternant @ Arvato)"),
+    },
   ];
 
   return (
-    <div className="key-figures" role="region" aria-labelledby="key-figures-title">
-      <h2 id="key-figures-title" className="key-figures-title">
-        <span aria-hidden="true">{"// "}</span>
-        {tr("By the numbers", "En chiffres")}
-      </h2>
+    <div className="key-figures key-figures--inverted" role="region" aria-labelledby="key-figures-title">
+      <div className="key-figures-header">
+        <h2 id="key-figures-title" className="key-figures-title">
+          <span aria-hidden="true">{"// "}</span>
+          {tr("Key metrics", "En chiffres")}
+        </h2>
+        <span className="key-figures-note" aria-hidden="true">
+          {tr("CODE · CLOUD · GOVERNANCE", "CODE · CLOUD · GOUVERNANCE")}
+        </span>
+      </div>
       <ul className="key-figures-list">
         {figures.map((f) => (
           <li key={f.value} className="key-figures-item">

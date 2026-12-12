@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NULLSEC — Jordan Turnaco",
+    name: "NULLSEC · Jordan Turnaco",
     short_name: "NULLSEC",
     description:
       "Cybersecurity portfolio of Jordan Turnaco: DevSecOps & GRC, ISO 27001, EBIOS RM.",

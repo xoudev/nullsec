@@ -1,22 +1,48 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { profile } from "@/profile";
 import { useT } from "@/lib/i18n";
 import { CV_DOC, docPath } from "@/lib/doc-routes";
-
-const MONO = "var(--font-jetbrains-mono)";
+import { playTone } from "@/lib/audio";
 
 /**
- * Compact shared footer — rendered on every route so detail pages are no
- * longer dead-ends: contact, socials, CV and a one-line colophon are always
- * one scroll away. Deliberately quiet so it does not compete with the
- * handshake terminal above it on the homepage.
+ * Monumental editorial-brutalist footer shared across all routes:
+ * one-click email & PGP clipboard copy, live Paris local telemetry clock,
+ * direct contact links, full-bleed NULLSEC wordmark, and honest colophon.
  */
 export function SiteFooter() {
   const { tr, lp } = useT();
   const pathname = usePathname();
+  const [copied, setCopied] = useState<"email" | "pgp" | null>(null);
+  const [parisTime, setParisTime] = useState<string>("");
+
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Paris",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    const tick = () => setParisTime(fmt.format(new Date()));
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const copy = async (kind: "email" | "pgp", value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      playTone("lock");
+      setCopied(kind);
+      window.setTimeout(() => setCopied((c) => (c === kind ? null : c)), 2200);
+    } catch {
+      // Clipboard blocked: fall back silently
+    }
+  };
 
   const links = [
     { label: "email", href: `mailto:${profile.email}` },
@@ -27,68 +53,85 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer
-      aria-label={tr("Site footer", "Pied de page")}
-      className="site-footer"
-      style={{
-        backgroundColor: "var(--color-void)",
-        borderTop: "1px solid rgba(107,107,107,0.18)",
-        padding: "clamp(1.5rem, 3vw, 2.25rem) clamp(1.5rem, 4vw, 3rem)",
-        display: "flex",
-        flexWrap: "wrap",
-        justifyContent: "space-between",
-        alignItems: "baseline",
-        gap: "1rem 2rem",
-        fontFamily: MONO,
-        fontSize: "0.75rem",
-        color: "var(--color-ash)",
-        letterSpacing: "0.06em",
-      }}
-    >
-      {/* Contact + socials */}
-      <nav
-        aria-label={tr("Contact links", "Liens de contact")}
-        style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem 1.5rem" }}
-      >
-        {links.map(({ label, href }) =>
-          // A page of the site (the CV reader): a client navigation. A file
-          // (the feed) or another site: a plain link, the latter in a new tab.
-          href.startsWith("/") && !/\.\w+$/.test(href) ? (
-            <Link key={label} href={href} className="hover-to-bone" style={{ whiteSpace: "nowrap" }}>
-              [ {label} ]
-            </Link>
-          ) : (
-            <a
-              key={label}
-              href={href}
-              target={href.startsWith("http") ? "_blank" : undefined}
-              rel="noopener noreferrer"
-              className="hover-to-bone"
-              style={{ whiteSpace: "nowrap" }}
-            >
-              [ {label} ]
-            </a>
-          ),
-        )}
-      </nav>
+    <footer aria-label={tr("Site footer", "Pied de page")} className="site-footer">
+      {/* Top action strip: instant copy controls + links + live Paris clock */}
+      <div className="sf-top">
+        <div className="sf-actions">
+          <button
+            type="button"
+            onClick={() => void copy("email", profile.email)}
+            className="sf-copy-btn"
+            data-copied={copied === "email" ? "" : undefined}
+            data-cursor="copy"
+          >
+            {copied === "email"
+              ? tr("[ EMAIL COPIED ✓ ]", "[ EMAIL COPIÉ ✓ ]")
+              : `[ ${profile.email} ]`}
+          </button>
+          <button
+            type="button"
+            onClick={() => void copy("pgp", profile.pgpKey)}
+            className="sf-copy-btn sf-copy-btn--ghost"
+            data-copied={copied === "pgp" ? "" : undefined}
+            data-cursor="pgp"
+          >
+            {copied === "pgp"
+              ? tr("[ PGP COPIED ✓ ]", "[ PGP COPIÉE ✓ ]")
+              : tr("[ COPY PGP KEY ]", "[ COPIER CLÉ PGP ]")}
+          </button>
+        </div>
 
-      {/* Colophon — analytics is Vercel's cookieless first-party pageview
-          count: no cookies, no cross-site or ad tracking, no consent banner.
-          Kept honest so the line survives scrutiny from technical visitors. */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem 1.5rem" }}>
-        {/* Allowed to wrap: at 360 px the French line is wider than the
-            screen, and a nowrap here widened the whole page. */}
+        <div className="sf-meta-right">
+          <nav aria-label={tr("Contact links", "Liens de contact")} className="sf-links">
+            {links.map(({ label, href }) =>
+              href.startsWith("/") && !/\.\w+$/.test(href) ? (
+                <Link key={label} href={href} className="sf-link">
+                  [ {label} ]
+                </Link>
+              ) : (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  className="sf-link"
+                >
+                  [ {label} ]
+                </a>
+              ),
+            )}
+          </nav>
+          <span className="sf-clock" aria-hidden="true">
+            {`PARIS, FR · ${parisTime || "--:--:--"}`}
+          </span>
+        </div>
+      </div>
+
+      {/* Monumental full-width wordmark */}
+      <div className="sf-wordmark-wrap" aria-hidden="true">
+        <span className="sf-wordmark">
+          NULLSEC<span className="sf-wordmark-dot">.</span>
+        </span>
+      </div>
+
+      {/* Quiet colophon */}
+      <div className="sf-colophon">
         <span>
-          {tr("// cookieless analytics · no ad trackers", "// analytics sans cookies · sans traceurs pub")}
+          {`© ${new Date().getFullYear()} ${profile.fullName.toUpperCase()} · ${tr("SECURITY ENGINEERING & DEVSECOPS", "INGÉNIERIE SÉCURITÉ & DEVSECOPS")}`}
         </span>
-        <span style={{ whiteSpace: "nowrap" }}>
-          {tr("// 4 colours · 3 typefaces", "// 4 couleurs · 3 typographies")}
-        </span>
-        {pathname !== "/en" && pathname !== "/fr" && (
-          <Link href={lp("/")} className="hover-to-bone" style={{ whiteSpace: "nowrap" }}>
-            {"// NULLSEC ←"}
-          </Link>
-        )}
+        <div className="sf-colophon-right">
+          <span>
+            {tr("// cookieless analytics · no ad trackers", "// analytics sans cookies · sans traceurs pub")}
+          </span>
+          <span>
+            {tr("// 4 colours · 3 typefaces", "// 4 couleurs · 3 typographies")}
+          </span>
+          {pathname !== "/en" && pathname !== "/fr" && (
+            <Link href={lp("/")} className="sf-link">
+              {"// NULLSEC ←"}
+            </Link>
+          )}
+        </div>
       </div>
     </footer>
   );

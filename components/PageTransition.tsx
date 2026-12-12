@@ -40,12 +40,12 @@ type Run = {
   origin: number;
 };
 
-const SLIDE = 400; // one strip crossing the screen, ms
-const LAYER_GAP = 60; // bone behind blood on the way in, blood behind bone on the way out
-const SPREAD = 130; // the wave, from the clicked column to the farthest one
+const SLIDE = 260; // one strip crossing the screen, ms
+const LAYER_GAP = 45; // bone behind blood on the way in, blood behind bone on the way out
+const SPREAD = 90; // the wave, from the clicked column to the farthest one
 const EASE = "cubic-bezier(0.76, 0, 0.24, 1)";
-const DECODE_AT = 240; // the title starts settling while the strips land
-const HOLD = 800; // the poster, fully set and the page there, before the lift
+const DECODE_AT = 150; // the title starts settling while the strips land
+const HOLD = 240; // brief readable beat before lifting (~850 ms total transition)
 const GIVE_UP = 8000; // no new page by then: lift the curtain anyway
 const NOISE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+/<=>?@[]{}";
 
