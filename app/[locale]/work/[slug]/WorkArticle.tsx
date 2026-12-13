@@ -7,6 +7,8 @@ import type { WorkItem } from "@/content/work";
 import { docPath, docSlug } from "@/lib/doc-routes";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { parseYouTube } from "@/lib/youtube";
+import { architectures } from "@/content/architecture";
+import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 
 export function WorkArticle({
   item,
@@ -21,6 +23,7 @@ export function WorkArticle({
 
   const title = t(item.title);
   const body = t(item.body);
+  const diagram = architectures[item.slug];
 
   return (
     <main
@@ -117,6 +120,8 @@ export function WorkArticle({
         />
       </header>
 
+      {/* Interactive engineering architecture diagram for core DevSecOps/AppSec projects */}
+      {diagram && <ArchitectureDiagram diagram={diagram} />}
 
       {/* ── Two-column body ── */}
       <div className={item.video ? "article-grid article-grid--video" : "article-grid"}>

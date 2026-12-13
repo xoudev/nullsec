@@ -1,32 +1,37 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getT } from "@/lib/i18n-static";
 import type { Locale } from "@/lib/locale";
-import { orderedWork, type WorkItem } from "@/content/work";
+import { orderedWork, type WorkCategory, type WorkItem } from "@/content/work";
+import { architectures, type ArchDiagram, type ArchNode } from "@/content/architecture";
+import { exhibits } from "@/lib/dossiers";
 import { parseYouTube, youtubeThumbnail } from "@/lib/youtube";
+import { playTone } from "@/lib/audio";
 
-/**
- * The projects as case files: one card per project, and on it the evidence
- * the file holds. Shared by the homepage section (SectionFieldwork) and the
- * /work index, so the two never disagree. A server component: every effect
- * is CSS (.dossier* in globals.css), the entrance is data-reveal
- * (components/Reveal.tsx).
- *
- * The picture says what kind of proof is inside: the project's own mark, a
- * frame of its video, the first page of its document tucked in the file.
- * Third-party artwork and photos are printed in the palette (bone at rest,
- * blood once scanned); a project with nothing to show gets its number and
- * its markers, never a made-up screenshot.
- *
- * On a wide screen, a grid in rows of two, two, three and two. On a phone,
- * the homepage gets a row to swipe, which keeps the nine projects to one
- * screen; the index page, which is the list, stacks them (`stack`).
- */
+type FilterKey = "all" | "devsecops" | "appsec" | "grc";
 
-type Visual = { kind: "mark" | "print" | "poster"; src: string } | { kind: "type" };
+type HeaderMeta = {
+  eyebrow: string;
+  title: string;
+  count: string;
+};
+
+type Visual =
+  | { kind: "mark" | "print" | "photo" | "poster"; src: string }
+  | { kind: "arch"; diagram: ArchDiagram }
+  | { kind: "type" };
 
 function visualOf(item: WorkItem): Visual {
-  if (item.image) return { kind: item.ownMark ? "mark" : "print", src: item.image };
+  const arch = architectures[item.slug];
+  if (arch) return { kind: "arch", diagram: arch };
+  if (item.image) {
+    if (item.ownMark) return { kind: "mark", src: item.image };
+    if (/\.(jpe?g|webp)$/i.test(item.image)) return { kind: "photo", src: item.image };
+    return { kind: "print", src: item.image };
+  }
   const v = item.video;
   if (v) {
     const poster = "youtube" in v ? (v.poster ?? youtubeThumbnail(parseYouTube(v.youtube))) : v.poster;
@@ -35,177 +40,371 @@ function visualOf(item: WorkItem): Visual {
   return { kind: "type" };
 }
 
-type Exhibit = { label: string; live?: boolean };
+function miniEdgePath(from: ArchNode, to: ArchNode, route?: "bottom"): string {
+  const ax = from.x + from.w / 2;
+  const ay = from.y + from.h / 2;
+  const bx = to.x + to.w / 2;
+  const by = to.y + to.h / 2;
 
-/** What the file holds besides its case study. */
-function exhibits(item: WorkItem, tr: (en: string, fr: string) => string): Exhibit[] {
-  return [
-    ...(item.documents ?? []).map((d) => ({ label: `PDF · ${d.pages} pages` })),
-    ...(item.video ? [{ label: tr("Video demo", "Démo vidéo") }] : []),
-    ...(item.repoUrl ? [{ label: tr("Source code", "Code source") }] : []),
-    ...(item.liveUrl ? [{ label: tr("Live", "En ligne"), live: true }] : []),
-  ];
+  if (route === "bottom") {
+    const y1 = from.y + from.h;
+    const y2 = to.y + to.h;
+    const railY = Math.max(y1, y2) + 34;
+    return `M ${ax} ${y1} L ${ax} ${railY} L ${bx} ${railY} L ${bx} ${y2}`;
+  }
+
+  const dx = bx - ax;
+  const dy = by - ay;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    const x1 = dx >= 0 ? from.x + from.w : from.x;
+    const x2 = dx >= 0 ? to.x : to.x + to.w;
+    return `M ${x1} ${ay} L ${x2} ${by}`;
+  }
+  const y1 = dy >= 0 ? from.y + from.h : from.y;
+  const y2 = dy >= 0 ? to.y : to.y + to.h;
+  return `M ${ax} ${y1} L ${bx} ${y2}`;
 }
 
-// The wide grid's rows, in twelfths: two large cards, two large, three, two.
-const ROWS = [[7, 5], [5, 7], [4, 4, 4], [6, 6]];
-
-/** Each card's width in the wide grid, its place in its row (the entrance
- *  staggers along it) and whether it sits in the first two rows, which get a
- *  taller picture. A last row left short shares the full width. */
-function cells(n: number) {
-  const out: { span: number; col: number; lead: boolean }[] = [];
-  for (let r = 0; out.length < n; r++) {
-    const row = ROWS[r % ROWS.length];
-    const k = Math.min(row.length, n - out.length);
-    (k === row.length ? row : Array<number>(k).fill(12 / k)).forEach((span, col) =>
-      out.push({ span, col, lead: r < 2 }),
-    );
-  }
-  return out;
+function LiveArchStage({ diagram, index }: { diagram: ArchDiagram; index: string }) {
+  const nodeMap = new Map(diagram.nodes.map((n) => [n.id, n]));
+  return (
+    <span className="fws-arch">
+      <svg
+        viewBox="0 0 880 404"
+        className="fws-arch-svg"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+      >
+        {diagram.edges.map((edge, idx) => {
+          const from = nodeMap.get(edge.from);
+          const to = nodeMap.get(edge.to);
+          if (!from || !to) return null;
+          const d = miniEdgePath(from, to, edge.route);
+          return (
+            <g key={idx}>
+              <path
+                d={d}
+                fill="none"
+                className="fws-arch-edge-base"
+                strokeDasharray={edge.dashed ? "8 6" : undefined}
+              />
+              <path
+                d={d}
+                fill="none"
+                className="fws-arch-edge-hot"
+                style={{ animationDelay: `${idx * 0.22}s` }}
+              />
+            </g>
+          );
+        })}
+        {diagram.nodes.map((node, ni) => (
+          <g key={node.id} className="fws-arch-node" data-lead-node={ni === 1 ? "" : undefined}>
+            <rect x={node.x} y={node.y} width={node.w} height={node.h} />
+            <text x={node.x + 16} y={node.y + 32} className="fws-arch-tag">
+              {node.tag}
+            </text>
+            <text x={node.x + 16} y={node.y + 66} className="fws-arch-title">
+              {node.title}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <span className="fws-visual-badge">{`// LIVE ARCHITECTURE · ${index}`}</span>
+    </span>
+  );
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** How many files, and how many exhibits in them: the section's count. */
-export function dossierCount(l: Locale): string {
-  const { tr } = getT(l);
-  const pieces = orderedWork.reduce((n, w) => n + exhibits(w, tr).length, 0);
-  return `${pad(orderedWork.length)} ${tr("FILES", "DOSSIERS")} · ${pad(pieces)} ${tr("EXHIBITS", "PIÈCES JOINTES")}`;
-}
+const FILTERS: { key: FilterKey; en: string; fr: string; match: (c: WorkCategory) => boolean }[] = [
+  { key: "all", en: "ALL", fr: "TOUS", match: () => true },
+  { key: "devsecops", en: "DEVSECOPS & CLOUD", fr: "DEVSECOPS & CLOUD", match: (c) => c === "devsecops" },
+  { key: "appsec", en: "APPSEC & HARDWARE", fr: "APPSEC & HARDWARE", match: (c) => c === "appsec" },
+  { key: "grc", en: "GRC", fr: "GRC", match: (c) => c === "grc" },
+];
 
-export function DossierGrid({ l, stack = false }: { l: Locale; stack?: boolean }) {
+const CATEGORY_LABELS: Record<WorkCategory, { en: string; fr: string }> = {
+  devsecops: { en: "DEVSECOPS", fr: "DEVSECOPS" },
+  appsec: { en: "APPSEC", fr: "APPSEC" },
+  grc: { en: "GRC", fr: "GRC" },
+};
+
+export function DossierGrid({
+  l,
+  stack = false,
+  header,
+}: {
+  l: Locale;
+  stack?: boolean;
+  header?: HeaderMeta;
+}) {
   const { t, tr, lp } = getT(l);
-  const layout = cells(orderedWork.length);
-  const count = `${pad(orderedWork.length)} ${tr("FILES", "DOSSIERS")}`;
+  const [filter, setFilter] = useState<FilterKey>("all");
+  const [activeSlug, setActiveSlug] = useState<string>(orderedWork[0]?.slug ?? "");
+
+  const items = useMemo(() => {
+    const active = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
+    return orderedWork.filter((w) => active.match(w.category));
+  }, [filter]);
+
+  // Keep activeSlug always inside the current filtered list.
+  useEffect(() => {
+    if (!items.some((i) => i.slug === activeSlug) && items[0]) {
+      setActiveSlug(items[0].slug);
+    }
+  }, [items, activeSlug]);
+
+  const activeIdx = Math.max(0, items.findIndex((i) => i.slug === activeSlug));
+  const activeItem = items[activeIdx] ?? items[0];
+
+  const selectIndex = (nextIdx: number) => {
+    if (!items.length) return;
+    const clamped = (nextIdx + items.length) % items.length;
+    const next = items[clamped];
+    if (!next || next.slug === activeSlug) return;
+    playTone("tick");
+    setActiveSlug(next.slug);
+  };
+
+  if (!activeItem) return null;
+
+  const activeVisual = visualOf(activeItem);
+  const activeSheet = activeItem.documents?.find((d) => d.cover)?.cover;
+  const activeExhibits = exhibits(activeItem, tr);
+  const activeCat = CATEGORY_LABELS[activeItem.category];
 
   return (
-    <nav aria-label={tr("Selected projects", "Projets sélectionnés")} className="dossiers-nav" data-layout={stack ? "stack" : undefined}>
-      <ul className="dossiers">
-        {orderedWork.map((item, i) => {
-          const { span, col, lead } = layout[i];
-          const visual = visualOf(item);
-          const sheet = item.documents?.find((d) => d.cover)?.cover;
-          const ex = exhibits(item, tr);
-          return (
-            <li
-              key={item.slug}
-              className="dossier"
-              data-reveal=""
-              data-lead={lead ? "" : undefined}
-              data-sheet={sheet ? "" : undefined}
-              style={{
-                "--span": span,
-                "--reveal-y": "40px",
-                "--reveal-duration": "0.75s",
-                "--reveal-delay": `${col * 0.1}s`,
-              } as React.CSSProperties}
-            >
-              {/* One link, the whole card: the reticle locks around it
-                  whatever its height (components/CustomCursor). */}
-              <Link href={lp(`/work/${item.slug}`)} className="dossier-link" data-cursor-lock="">
-                <span className="dossier-strip" aria-hidden="true">
-                  <span className="dossier-no">{`${tr("FILE", "DOSSIER")} ${item.index}`}</span>
-                  {item.tier === "side" && <span className="dossier-annex">{tr("SIDE PROJECT", "ANNEXE")}</span>}
-                  <span className="dossier-year">{`[${item.year}]`}</span>
-                </span>
+    <div className={`fws-shell${stack ? " fws-shell--page" : ""}`}>
+      {/* Top editorial bar: chapter label + display title + inline filters */}
+      <div className="fws-topbar">
+        {header && (
+          <div className="fws-head">
+            <div className="fws-eyebrow" aria-hidden="true">
+              <span>{header.eyebrow}</span>
+              <span className="fws-eyebrow-sep">{"//"}</span>
+              <span className="fws-eyebrow-count">{header.count}</span>
+            </div>
+            <h2 className="fws-title">{header.title}</h2>
+          </div>
+        )}
 
-                <span className="dossier-visual" data-kind={visual.kind} aria-hidden="true">
-                  {visual.kind === "type" ? (
-                    <span className="dossier-type">
-                      <span className="dossier-readout">
-                        {item.tags.slice(0, 3).map((tag) => (
-                          <span key={tag}>{`› ${tag}`}</span>
-                        ))}
-                      </span>
-                      {/* Generated content (.cover-ghost), like the case
-                          study's cover: it is decoration, not text. */}
-                      <span className="dossier-ghost cover-ghost" data-numeral={item.index} />
-                    </span>
-                  ) : (
-                    <span className="dossier-media">
-                      <Image
-                        src={visual.src}
-                        alt=""
-                        fill
-                        sizes={`(min-width: 1024px) ${Math.round((span / 12) * 100)}vw, (min-width: 768px) 50vw, ${stack ? "100vw" : "80vw"}`}
-                        style={{ objectFit: visual.kind === "poster" ? "cover" : "contain" }}
-                      />
-                    </span>
-                  )}
-                  {sheet && (
-                    <span className="dossier-sheet">
-                      <Image
-                        src={sheet}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 15vw, 35vw"
-                        style={{ objectFit: "cover", objectPosition: "top" }}
-                      />
-                    </span>
-                  )}
-                  {visual.kind === "poster" && <span className="dossier-play">{`▶ ${tr("DEMO", "DÉMO")}`}</span>}
-                  <span className="dossier-veil" />
-                  <span className="dossier-sweep" />
-                  <span className="dossier-corners">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span className="dossier-shutter" />
-                </span>
-
-                <span className="dossier-body">
-                  <span className="dossier-title">{t(item.title)}</span>
-                  {/* The short summary (meta.description, at most ~155
-                      characters): a card is for scanning, the case study
-                      keeps the long version. */}
-                  <span className="dossier-summary">
-                    {t(item.meta.description)}
-                    <span className="sr-only">{`, ${item.year}`}</span>
-                  </span>
-                  {/* The markers, unless the picture already lists them. */}
-                  {visual.kind !== "type" && (
-                    <span className="dossier-tags" aria-hidden="true">
-                      {item.tags.slice(0, 3).join("  ·  ")}
-                    </span>
-                  )}
-                </span>
-
-                <span className="dossier-foot">
-                  {ex.length > 0 && (
-                    <span className="dossier-exhibits">
-                      <span className="sr-only">{tr("Exhibits: ", "Pièces : ")}</span>
-                      {ex.map((e) => (
-                        <span key={e.label} className="dossier-chip" data-live={e.live ? "" : undefined}>
-                          {e.label}
-                        </span>
-                      ))}
-                    </span>
-                  )}
-                  <span className="dossier-open" aria-hidden="true">
-                    {tr("OPEN FILE", "OUVRIR LE DOSSIER")}
-                    <span className="dossier-arrow">→</span>
-                  </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* On a phone, the swiped row: how many, how far along, which way. */}
-      {!stack && (
-        <div className="dossiers-rail" aria-hidden="true">
-          <span>{count}</span>
-          <span className="dossiers-progress" />
-          <span className="dossiers-hint">
-            {tr("swipe", "glisser")}
-            <span className="dossiers-hint-arrow">→</span>
-          </span>
+        <div
+          className="fws-filters"
+          role="group"
+          aria-label={tr("Filter projects by domain", "Filtrer les projets par domaine")}
+        >
+          {FILTERS.map((f) => {
+            const isActive = f.key === filter;
+            const n = orderedWork.filter((w) => f.match(w.category)).length;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => {
+                  if (f.key === filter) return;
+                  playTone("switch");
+                  setFilter(f.key);
+                }}
+                className="fws-filter-btn"
+                data-active={isActive ? "" : undefined}
+              >
+                <span>{tr(f.en, f.fr)}</span>
+                <span className="fws-filter-n" aria-hidden="true">{pad(n)}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
-    </nav>
+      </div>
+
+      {/* Main Editorial Split Stage: Swiss Index (left) + Monumental Preview (right) */}
+      <div className="fws-split">
+        {/* LEFT PANE: High-contrast scannable Swiss index */}
+        <nav
+          aria-label={tr("Selected projects", "Projets sélectionnés")}
+          className="fws-index-pane"
+        >
+          <div className="fws-index-head" aria-hidden="true">
+            <span>NO.</span>
+            <span>{tr("DOSSIER", "DOSSIER")}</span>
+            <span>{tr("DOMAIN · YEAR", "DOMAINE · ANNÉE")}</span>
+          </div>
+
+          <ul className="fws-list">
+            {items.map((item) => {
+              const isSelected = item.slug === activeItem.slug;
+              const cat = CATEGORY_LABELS[item.category];
+              return (
+                <li key={item.slug} className="fws-row" data-selected={isSelected ? "" : undefined}>
+                  <Link
+                    href={lp(`/work/${item.slug}`)}
+                    className="fws-row-link"
+                    data-cursor="open →"
+                    onMouseEnter={() => {
+                      if (item.slug !== activeSlug) {
+                        playTone("tick");
+                        setActiveSlug(item.slug);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (item.slug !== activeSlug) setActiveSlug(item.slug);
+                    }}
+                  >
+                    <span className="fws-row-num">{item.index}</span>
+                    <span className="fws-row-main">
+                      <span className="fws-row-title">{t(item.title)}</span>
+                      <span className="fws-row-stack">{item.tags.slice(0, 3).join(" · ")}</span>
+                    </span>
+                    <span className="fws-row-meta">
+                      <span className="fws-row-cat">{tr(cat.en, cat.fr)}</span>
+                      <span className="fws-row-year">{item.year}</span>
+                      <span className="fws-row-arrow" aria-hidden="true">↗</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* RIGHT PANE: Monumental live preview stage */}
+        <article
+          className="fws-preview-pane"
+          aria-live="polite"
+          aria-label={t(activeItem.title)}
+        >
+          {/* Telemetry strip */}
+          <div className="fws-preview-strip">
+            <div className="fws-preview-id">
+              <span className="fws-preview-dot" aria-hidden="true" />
+              <span>{`${tr("FILE", "DOSSIER")} ${activeItem.index}`}</span>
+              <span className="fws-preview-cat">{tr(activeCat.en, activeCat.fr)}</span>
+              <span className="fws-preview-year">{`[${activeItem.year}]`}</span>
+            </div>
+
+            <div className="fws-preview-pager">
+              <span className="fws-pager-count" aria-hidden="true">
+                <strong>{pad(activeIdx + 1)}</strong>
+                <span>{` / ${pad(items.length)}`}</span>
+              </span>
+              <div className="fws-pager-btns" role="group" aria-label={tr("Switch previewed project", "Changer de projet affiché")}>
+                <button
+                  type="button"
+                  onClick={() => selectIndex(activeIdx - 1)}
+                  className="fws-pager-btn"
+                  aria-label={tr("Previous project", "Projet précédent")}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectIndex(activeIdx + 1)}
+                  className="fws-pager-btn"
+                  aria-label={tr("Next project", "Projet suivant")}
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Monumental Visual Frame (keyed for crisp curtain reveal on switch) */}
+          <Link
+            key={activeItem.slug}
+            href={lp(`/work/${activeItem.slug}`)}
+            className="fws-stage-visual"
+            data-kind={activeVisual.kind}
+            data-cursor-lock=""
+          >
+            {activeVisual.kind === "arch" ? (
+              <LiveArchStage diagram={activeVisual.diagram} index={activeItem.index} />
+            ) : activeVisual.kind === "mark" && activeSheet ? (
+              <span className="fws-dual-plate" aria-hidden="true">
+                <span className="fws-dual-mark">
+                  <Image
+                    src={activeVisual.src}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 22vw, 45vw"
+                    style={{ objectFit: "contain", padding: "14%" }}
+                  />
+                </span>
+                <span className="fws-dual-sheet">
+                  <Image
+                    src={activeSheet}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 22vw, 45vw"
+                    style={{ objectFit: "cover", objectPosition: "top" }}
+                  />
+                  <span className="fws-sheet-tag">{tr("SPEC · PDF", "SPÉC · PDF")}</span>
+                </span>
+              </span>
+            ) : activeVisual.kind === "type" ? (
+              <span className="fws-spec-plate" aria-hidden="true">
+                <span className="fws-spec-ghost">{activeItem.index}</span>
+                <span className="fws-spec-rows">
+                  {activeItem.facts.slice(0, 3).map((fact) => (
+                    <span key={fact.label.en} className="fws-spec-row">
+                      <span className="fws-spec-k">{t(fact.label)}</span>
+                      <span className="fws-spec-v">{t(fact.value)}</span>
+                    </span>
+                  ))}
+                </span>
+                <span className="fws-visual-badge">{`// INFRASTRUCTURE SPEC · ${activeItem.index}`}</span>
+              </span>
+            ) : (
+              <span className="fws-media-plate" aria-hidden="true">
+                <Image
+                  src={activeVisual.src}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 94vw"
+                  style={{
+                    objectFit: activeVisual.kind === "photo" || activeVisual.kind === "poster" ? "cover" : "contain",
+                    padding: activeVisual.kind === "mark" ? "12%" : activeVisual.kind === "print" ? "4%" : "0",
+                  }}
+                />
+                {activeItem.liveUrl && (
+                  <span className="fws-visual-badge">{`// LIVE · ${activeItem.liveUrl.replace(/^https?:\/\//, "")}`}</span>
+                )}
+              </span>
+            )}
+
+            <span className="fws-corners" aria-hidden="true">
+              <i /><i /><i /><i />
+            </span>
+          </Link>
+
+          {/* Editorial caption & primary CTA */}
+          <div className="fws-preview-body">
+            <div className="fws-preview-title-row">
+              <h3 className="fws-preview-title">{t(activeItem.title)}</h3>
+              {activeExhibits.length > 0 && (
+                <div className="fws-preview-exhibits">
+                  {activeExhibits.map((e) => (
+                    <span key={e.label} className="fws-exhibit-chip" data-live={e.live ? "" : undefined}>
+                      {e.label}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <p className="fws-preview-desc">{t(activeItem.meta.description)}</p>
+
+            <div className="fws-preview-foot">
+              <span className="fws-preview-tags">
+                {activeItem.tags.slice(0, 4).join("  ·  ")}
+              </span>
+              <Link href={lp(`/work/${activeItem.slug}`)} className="fws-open-cta">
+                <span>{tr("OPEN DOSSIER", "OUVRIR LE DOSSIER")}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
   );
 }

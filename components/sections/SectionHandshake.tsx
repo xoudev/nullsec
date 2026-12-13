@@ -49,11 +49,11 @@ function neofetch(): OutputLine[] {
     "visitor@nullsec",
     "---------------",
     `host    ${profile.fullName} · ${profile.city}`,
-    "role    ISMS apprentice @ Arvato",
-    "focus   DevSecOps & GRC · ISO 27001 · EBIOS RM",
-    "stack   Next.js · GSAP · Lenis · Typst",
-    "shell   nullsh v1.0.0",
-    "load    caffeine · 0.71 · 0.44",
+    "role    ISMS apprentice · ISO 27001 PMO @ Arvato",
+    "focus   Security Engineering · DevSecOps · Cloud · GRC",
+    "labs    hardened-flask-app · hardened-azure-infrastructure",
+    "stack   Terraform · Azure OIDC · Vault · Docker · K8s (learning)",
+    "shell   nullsh v1.1.0",
     `www     ${www}`,
   ];
   const W = 14; // logo column width
@@ -167,35 +167,44 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
     case "help":
       return [
         { type: "output", text: tr("available commands:", "commandes disponibles :") },
-        { type: "output", text: tr("  whoami   — identity and status", "  whoami   : identité et statut") },
-        { type: "output", text: tr("  about    — same as whoami", "  about    : idem whoami") },
-        { type: "output", text: tr("  xp       — work experience", "  xp       : parcours professionnel") },
-        { type: "output", text: tr("  edu      — education", "  edu      : formation") },
-        { type: "output", text: tr("  certs    — certifications", "  certs    : certifications") },
-        { type: "output", text: tr("  skills   — skill domains", "  skills   : domaines de compétences") },
-        { type: "output", text: tr("  langs    — languages", "  langs    : langues") },
-        { type: "output", text: tr("  hire     — apprenticeship info", "  hire     : infos alternance") },
-        { type: "output", text: tr("  email    — contact email", "  email    : adresse de contact") },
-        { type: "output", text: tr("  pgp      — pgp public key", "  pgp      : clé publique pgp") },
-        { type: "output", text: tr("  cv       — curriculum vitae", "  cv       : curriculum vitae") },
-        { type: "output", text: tr("  clear    — reset terminal", "  clear    : vider le terminal") },
+        { type: "output", text: tr("  whoami   : identity and status", "  whoami   : identité et statut") },
+        { type: "output", text: tr("  labs     : flagship DevSecOps GitHub repos", "  labs     : dépôts DevSecOps phares sur GitHub") },
+        { type: "output", text: tr("  xp       : work experience", "  xp       : parcours professionnel") },
+        { type: "output", text: tr("  edu      : education", "  edu      : formation") },
+        { type: "output", text: tr("  certs    : certifications", "  certs    : certifications") },
+        { type: "output", text: tr("  skills   : skill domains", "  skills   : domaines de compétences") },
+        { type: "output", text: tr("  hire     : availability and target role", "  hire     : disponibilité et poste visé") },
+        { type: "output", text: tr("  email    : contact email", "  email    : adresse de contact") },
+        { type: "output", text: tr("  pgp      : pgp public key", "  pgp      : clé publique pgp") },
+        { type: "output", text: tr("  cv       : curriculum vitae", "  cv       : curriculum vitae") },
+        { type: "output", text: tr("  clear    : reset terminal", "  clear    : vider le terminal") },
+      ];
+
+    case "labs":
+    case "projects":
+      return [
+        { type: "output", text: tr("[01] hardened-flask-app: Vault dynamic DB creds, Chainguard, seccomp, SAST/SCA/DAST CI", "[01] hardened-flask-app : secrets dynamiques Vault, Chainguard, seccomp, CI SAST/SCA/DAST") },
+        { type: "output", text: "     https://github.com/xoudev/hardened-flask-app" },
+        { type: "output", text: tr("[02] hardened-azure-infrastructure: Terraform 1.17, secretless Entra ID OIDC, private PostgreSQL", "[02] hardened-azure-infrastructure : Terraform 1.17, OIDC Entra ID sans secret, PostgreSQL privé") },
+        { type: "output", text: "     https://github.com/xoudev/hardened-azure-infrastructure" },
+        { type: "output", text: tr("[03] hune: anti-Kaseya RMM architecture, offline Ed25519 double-signing & outbound mTLS", "[03] hune : architecture RMM anti-Kaseya, double signature Ed25519 hors ligne et mTLS sortant") },
       ];
 
     case "about":
     case "whoami":
       return [
         { type: "output", text: `${profile.fullName} · ${profile.city}` },
-        { type: "output", text: tr("ISMS apprentice @ Arvato · Guardia · MSc, year 1", "Alternant SMSI @ Arvato · Guardia · Mastère, 1re année") },
+        { type: "output", text: tr("Security Engineering & DevSecOps · ISO 27001 PMO @ Arvato · Guardia MSc", "Ingénierie Sécurité et DevSecOps · PMO ISO 27001 @ Arvato · Mastère Guardia") },
         { type: "output", text: t(profile.bio) },
         { type: "output", text: tr(`next availability: ${profile.available.en}`, `disponible à partir de : ${profile.available.fr}`) },
       ];
 
     case "hire":
       return [
-        { type: "output", text: tr("currently: ISMS apprentice @ Arvato, Oct 2025 — Sept 2028.", "en poste : alternant SMSI @ Arvato, oct. 2025 à sept. 2028.") },
-        { type: "output", text: tr("now: Mastère offensive/defensive in apprenticeship, 2026 — 2028, same host company.", "en cours : Mastère offensif/défensif en alternance, 2026 à 2028, même entreprise d'accueil.") },
+        { type: "output", text: tr("currently: ISMS apprentice & ISO 27001 PMO @ Arvato, Oct 2025 to Sept 2028.", "en poste : alternant SMSI et PMO ISO 27001 @ Arvato, oct. 2025 à sept. 2028.") },
+        { type: "output", text: tr("now: Mastère offensive/defensive in apprenticeship, 2026 to 2028, same host company.", "en cours : Mastère offensif/défensif en alternance, 2026 à 2028, même entreprise d'accueil.") },
         { type: "output", text: tr(`open to full-time from ${profile.available.en}. happy to talk before then.`, `ouvert à un CDI dès ${profile.available.fr}. ravi d'échanger d'ici là.`) },
-        { type: "output", text: tr("domains: DevSecOps and GRC. Secure pipelines and infrastructure on one side; the ISMS, ISO 27001 and EBIOS RM on the other.", "domaines : DevSecOps et GRC. La sécurité des pipelines et de l'infrastructure d'un côté ; le SMSI, ISO 27001 et EBIOS RM de l'autre.") },
+        { type: "output", text: tr("target roles: Security Engineer or DevSecOps (CI/CD, containers, cloud IaC), with GRC / ISO 27001 as governance foundation.", "postes visés : Ingénieur Sécurité ou DevSecOps (CI/CD, conteneurs, IaC cloud), avec un socle GRC / ISO 27001.") },
         { type: "output", text: tr(`contact: ${profile.email}`, `contact : ${profile.email}`) },
       ];
 
@@ -210,13 +219,13 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
     case "cv":
       return [
         { type: "output", text: tr(`cv: ${profile.siteUrl}${localePath("en", docPath(CV_DOC))} (pdf: ${t(profile.cvUrl)})`, `cv consultable sur ${profile.siteUrl}${localePath("fr", docPath(CV_DOC))} (pdf : ${t(profile.cvUrl)})`) },
-        { type: "output", text: tr("compiled from source — see scripts/build-cv.mjs", "compilé depuis les sources : voir scripts/build-cv.mjs") },
+        { type: "output", text: tr("compiled from source: see scripts/build-cv.mjs", "compilé depuis les sources : voir scripts/build-cv.mjs") },
       ];
 
     case "xp":
     case "experience":
       return profile.experience.flatMap((e, i) => [
-        { type: "output" as const, text: tr(`[${i + 1}] ${t(e.title)} — ${e.company}`, `[${i + 1}] ${t(e.title)} · ${e.company}`) },
+        { type: "output" as const, text: `[${i + 1}] ${t(e.title)} · ${e.company}` },
         { type: "output" as const, text: `    ${t(e.period)}` },
         ...t<readonly string[]>(e.focus).map((f) => ({ type: "output" as const, text: `    · ${f}` })),
       ]);
@@ -225,7 +234,7 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
     case "education":
       return profile.education.map((e) => ({
         type: "output" as const,
-        text: tr(`${e.period}  ${e.school} — ${t(e.degree)}`, `${e.period}  ${e.school} · ${t(e.degree)}`),
+        text: `${e.period}  ${e.school} · ${t(e.degree)}`,
       }));
 
     case "certs":
@@ -234,7 +243,7 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
         { type: "output" as const, text: tr("certifications:", "certifications :") },
         ...profile.certifications.map((c) => ({
           type: "output" as const,
-          text: tr(`  ${t(c.name)} — ${t(c.status)}`, `  ${t(c.name)} · ${t(c.status)}`),
+          text: `  ${t(c.name)} · ${t(c.status)}`,
         })),
       ];
 
@@ -314,7 +323,7 @@ export function SectionHandshake() {
   const history = useRef<string[]>([]);
   const historyPos = useRef(-1);
   const prefersReduced = useReducedMotion();
-  const { t, tr, lp } = useT();
+  const { t, tr } = useT();
 
   // Keep the latest locale helpers reachable from effects/handlers without
   // re-running the boot sequence on locale change.
@@ -487,9 +496,10 @@ export function SectionHandshake() {
 
   return (
     <section
+      id="handshake"
       ref={sectionRef}
       data-section-id={section("handshake").id}
-      aria-label={tr("Contact — Terminal", "Contact : terminal")}
+      aria-label={tr("Contact: Terminal", "Contact : terminal")}
       style={{
         backgroundColor: "var(--color-void)",
         padding: "clamp(3rem, 6vw, 6rem) clamp(1.5rem, 4vw, 3rem)",
@@ -527,11 +537,11 @@ export function SectionHandshake() {
           maxWidth: "24ch",
         }}
       >
-        {tr("Securing what others ", "Protéger ce que les autres ")}
+        {tr("Let's talk ", "Discutons ")}
         <span style={{ color: "var(--color-blood)" }}>
-          {tr("overlook", "laissent filer")}
+          {tr("security", "sécurité")}
         </span>
-        {"."}
+        {tr(" or engineering.", " ou projets.")}
       </h2>
 
       {/* The email in plain sight — no command required. */}
@@ -567,7 +577,7 @@ export function SectionHandshake() {
           overflow: "hidden",
         }}
       >
-        {/* ── Window header bar ── */}
+        {/* ── Brutalist window header bar (square survey mark, no macOS dots) ── */}
         <div
           aria-hidden="true"
           style={{
@@ -582,25 +592,27 @@ export function SectionHandshake() {
             position: "relative",
           }}
         >
-          {/* Traffic light dots */}
-          <div style={{ display: "flex", gap: "0.45rem", alignItems: "center" }}>
-            {(["var(--color-blood)", "rgba(107,107,107,0.45)", "rgba(107,107,107,0.2)"] as const).map(
-              (bg, j) => (
-                <span
-                  key={j}
-                  style={{
-                    display: "block",
-                    width: 9,
-                    height: 9,
-                    borderRadius: "50%",
-                    backgroundColor: bg,
-                  }}
-                />
-              )
-            )}
+          <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+            <span
+              style={{
+                display: "block",
+                width: 8,
+                height: 8,
+                backgroundColor: "var(--color-blood)",
+              }}
+            />
+            <span
+              style={{
+                fontFamily: "var(--font-jetbrains-mono)",
+                fontSize: "0.75rem",
+                color: "var(--color-bone)",
+                letterSpacing: "0.1em",
+              }}
+            >
+              NULLSH // SESSION
+            </span>
           </div>
 
-          {/* Center: shell path — hidden on very narrow screens to avoid overlap */}
           <span
             className="terminal-header-title"
             style={{
@@ -618,7 +630,6 @@ export function SectionHandshake() {
             visitor@nullsec:~
           </span>
 
-          {/* Right: version */}
           <span
             style={{
               fontFamily: "var(--font-jetbrains-mono)",
@@ -627,7 +638,7 @@ export function SectionHandshake() {
               letterSpacing: "0.05em",
             }}
           >
-            NULLSEC v1.0.0
+            v1.1.0
           </span>
         </div>
 
@@ -741,98 +752,35 @@ export function SectionHandshake() {
         </div>
       </div>
 
-      {/* Command chips — typing into a fake shell on a phone keyboard is a big
-          ask; on touch these run the key commands with one tap. */}
+      {/* Quick command bar: accessible on desktop AND touch screens */}
       <div
         className="terminal-chips"
         aria-label={tr("Quick commands", "Commandes rapides")}
         role="group"
       >
-        {["whoami", "hire", "certs", "email"].map((c) => (
+        {["labs", "whoami", "hire", "skills", "cv", "email"].map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => execute(c)}
-            style={{
-              background: "none",
-              border: "1px solid rgba(107,107,107,0.35)",
-              color: "var(--color-ash)",
-              fontFamily: "var(--font-jetbrains-mono)",
-              fontSize: "0.8rem",
-              letterSpacing: "0.08em",
-              padding: "0.55rem 0.9rem",
-              whiteSpace: "nowrap",
-            }}
+            className="terminal-chip"
           >
             [ {c} ]
           </button>
         ))}
       </div>
 
-      {/* Social links */}
+      {/* Subtle closing prompt line above the monumental SiteFooter */}
       <div
         style={{
-          marginTop: "clamp(2rem, 4vw, 3rem)",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "clamp(0.75rem, 2vw, 2.5rem)",
-        }}
-      >
-        {[
-          { label: "email", href: `mailto:${profile.email}` },
-          { label: "github", href: profile.github },
-          { label: "linkedin", href: profile.linkedin },
-          { label: "cv", href: lp(docPath(CV_DOC)) },
-        ].map(({ label, href }) => (
-          <a
-            key={label}
-            href={href || "#"}
-            aria-label={label}
-            aria-disabled={!href}
-            rel="noopener noreferrer"
-            target={href && href.startsWith("http") ? "_blank" : undefined}
-            style={{
-              fontFamily: "var(--font-jetbrains-mono)",
-              fontSize: "0.8rem",
-              color: href ? "var(--color-ash)" : "rgba(107,107,107,0.3)",
-              letterSpacing: "0.08em",
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-              border: "1px solid",
-              borderColor: href ? "rgba(107,107,107,0.35)" : "rgba(107,107,107,0.15)",
-              padding: "0.4rem 0.9rem",
-              transition: "color 0.2s ease, border-color 0.2s ease",
-            }}
-            onMouseOver={(e) => {
-              if (!href) return;
-              const el = e.currentTarget as HTMLElement;
-              el.style.color = "var(--color-bone)";
-              el.style.borderColor = "var(--color-bone)";
-            }}
-            onMouseOut={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              el.style.color = href ? "var(--color-ash)" : "rgba(107,107,107,0.3)";
-              el.style.borderColor = href
-                ? "rgba(107,107,107,0.35)"
-                : "rgba(107,107,107,0.15)";
-            }}
-          >
-            [ {label} ]
-          </a>
-        ))}
-      </div>
-
-      {/* Footer */}
-      <div
-        style={{
-          marginTop: "clamp(1.5rem, 3vw, 2rem)",
+          marginTop: "clamp(1.25rem, 2.5vw, 1.75rem)",
           fontFamily: "var(--font-jetbrains-mono)",
           fontSize: "0.75rem",
           color: "var(--color-ash)",
           letterSpacing: "0.06em",
         }}
       >
-        {tr(`// xoudev — ${profile.tagline.en.toLowerCase()}`, `// xoudev · ${profile.tagline.fr.toLowerCase()}`)}
+        {tr(`// xoudev · ${profile.tagline.en.toLowerCase()}`, `// xoudev · ${profile.tagline.fr.toLowerCase()}`)}
       </div>
     </section>
   );

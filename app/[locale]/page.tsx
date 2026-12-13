@@ -4,8 +4,8 @@ import { GSAPInit } from "@/components/GSAPInit";
 import { SectionShortcuts } from "@/components/SectionShortcuts";
 import { BootTicker } from "@/components/BootTicker";
 import { OffscreenPause } from "@/components/OffscreenPause";
-import { SectionCounter } from "@/components/SectionCounter";
 import { Reveal } from "@/components/Reveal";
+import { ScrollChoreography } from "@/components/ScrollChoreography";
 import { SectionIdentity } from "@/components/sections/SectionIdentity";
 import { KeyFigures } from "@/components/sections/KeyFigures";
 import { SectionExperience } from "@/components/sections/SectionExperience";
@@ -52,8 +52,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <SectionShortcuts />
       <BootTicker />
       <OffscreenPause />
-      <SectionCounter />
       <Reveal />
+      <ScrollChoreography />
       <main id="main-content" tabIndex={-1}>
         <SectionIdentity l={l} />
         <KeyFigures l={l} />

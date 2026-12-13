@@ -1,11 +1,14 @@
 import { getT } from "@/lib/i18n-static";
 import type { Locale } from "@/lib/locale";
 import { section, sectionLabel } from "@/lib/sections";
-import { DossierGrid, dossierCount } from "@/components/DossierGrid";
+import { DossierGrid } from "@/components/DossierGrid";
+import { dossierCount } from "@/lib/dossiers";
 
 /**
- * The projects as case files (components/DossierGrid), under the section's
- * head: the label, the display line and the count of files and exhibits.
+ * Fieldwork chapter: Awwwards-grade full-viewport (100svh on desktop) editorial
+ * split showcase. All 9 security/DevSecOps dossiers sit in a scannable Swiss
+ * index on the left while a monumental live preview stage on the right renders
+ * animated architecture blueprints, framed artwork, or specification plates.
  */
 export function SectionFieldwork({ l }: { l: Locale }) {
   const { tr } = getT(l);
@@ -15,49 +18,20 @@ export function SectionFieldwork({ l }: { l: Locale }) {
       id="fieldwork"
       data-section-id={section("fieldwork").id}
       aria-label={tr("Fieldwork", "Travaux de terrain")}
+      className="fieldwork-section"
       style={{
-        "--gutter": "clamp(1.5rem, 4vw, 3rem)",
         backgroundColor: "var(--color-void)",
-        padding: "clamp(4rem, 8vw, 8rem) var(--gutter)",
         position: "relative",
-      } as React.CSSProperties}
+      }}
     >
-      {/* Section label */}
-      <div
-        aria-hidden="true"
-        style={{
-          fontFamily: "var(--font-jetbrains-mono)",
-          fontSize: "0.75rem",
-          color: "var(--color-blood)",
-          letterSpacing: "0.1em",
-          marginBottom: "clamp(2rem, 4vw, 3rem)",
+      <DossierGrid
+        l={l}
+        header={{
+          eyebrow: tr(sectionLabel("fieldwork", "en"), sectionLabel("fieldwork", "fr")),
+          title: tr("Labs, tools and architectures.", "Labs, outils et architectures."),
+          count: dossierCount(l),
         }}
-      >
-        {tr(sectionLabel("fieldwork", "en"), sectionLabel("fieldwork", "fr"))}
-      </div>
-
-      <div className="dossiers-head">
-        {/* Display line — every chapter opens the same way */}
-        <h2
-          style={{
-            fontFamily: "var(--font-instrument-serif)",
-            fontStyle: "italic",
-            fontSize: "clamp(1.8rem, 4.5vw, 3.5rem)",
-            lineHeight: 1.05,
-            letterSpacing: "-0.02em",
-            color: "var(--color-bone)",
-            margin: 0,
-            maxWidth: "20ch",
-          }}
-        >
-          {tr("Proof over promises.", "Des preuves, pas des promesses.")}
-        </h2>
-        <p className="dossiers-count" aria-hidden="true">
-          {dossierCount(l)}
-        </p>
-      </div>
-
-      <DossierGrid l={l} />
+      />
     </section>
   );
 }

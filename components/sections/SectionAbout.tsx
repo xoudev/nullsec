@@ -4,10 +4,11 @@ import type { Locale } from "@/lib/locale";
 import { section, sectionLabel } from "@/lib/sections";
 
 /**
- * The profile as a sheet, then the story. The sheet (where, school, post,
- * programme, focus, availability) is what a recruiter scans in ten seconds,
- * so on a phone it comes first, a fact to a line; on a wide screen it is
- * the side column, as before.
+ * The profile as a facts sheet and narrative on an inverted bone editorial
+ * paper surface (RHYTHM 3 polarity shift). High-contrast WCAG AA palette:
+ * void ink (#0F0F12) on bone (#F2EFE8) = 16.66:1, secondary metadata at
+ * rgba(15,15,18,0.72) (>= 7.6:1), blood used strictly as a solid badge fill
+ * behind void text (6.72:1) or as a structural rule.
  */
 export function SectionAbout({ l }: { l: Locale }) {
   const { t, tr } = getT(l);
@@ -15,70 +16,52 @@ export function SectionAbout({ l }: { l: Locale }) {
   const facts = [
     [tr("LOCATION", "LIEU"), `${profile.city}, ${profile.country}`],
     [tr("SCHOOL", "ÉCOLE"), "Guardia Cybersecurity School"],
-    [tr("CURRENT", "EN POSTE"), tr("ISMS Apprentice @ Arvato", "Alternant SMSI @ Arvato")],
-    [tr("PROGRAMME", "FORMATION"), tr("MSc Offensive / Defensive, 2026 — 2028", "Mastère offensif / défensif, 2026 – 2028")],
-    [tr("FOCUS", "FOCUS"), tr("DevSecOps & GRC · ISO 27001 · EBIOS RM", "DevSecOps & GRC · ISO 27001 · EBIOS RM")],
+    [tr("CURRENT", "EN POSTE"), tr("ISMS Apprentice · ISO 27001 PMO @ Arvato", "Alternant SMSI · PMO ISO 27001 @ Arvato")],
+    [tr("PROGRAMME", "FORMATION"), tr("MSc Offensive / Defensive, 2026 - 2028", "Mastère offensif / défensif, 2026 - 2028")],
+    [tr("FOCUS", "FOCUS"), tr("Security Engineering · DevSecOps · Cloud · GRC", "Ingénierie Sécurité · DevSecOps · Cloud · GRC")],
     [tr("AVAILABLE", "DISPO"), t(profile.available)],
   ] as const;
 
-  // The story, as written: two paragraphs.
   const story = [
     tr(
-      "Two years through computer science at EPSI — DevOps, systems and networks — before cybersecurity at Guardia. The early work was infrastructure and build pipelines, which turns out to be the most direct preparation for security there is: you cannot reason about how a system fails until you have built one under time pressure and watched it strain. The security focus sharpened into a specific interest at Guardia — the space between compliance documentation and operational reality, where most security programmes produce activity rather than outcomes.",
-      "Deux ans d'informatique à l'EPSI (DevOps, systèmes et réseaux) avant de basculer sur la cybersécurité à Guardia. J'ai d'abord touché à l'infrastructure et aux pipelines de build, et c'est sans doute la meilleure école de sécurité qui soit : impossible de comprendre comment un système lâche tant qu'on n'en a pas monté un soi-même, dans l'urgence, en le voyant ployer sous la charge. À Guardia, ce goût pour la sécurité s'est mué en une obsession bien précise : ce qui se joue entre la documentation de conformité et le terrain, là où la plupart des programmes de sécurité s'agitent beaucoup pour très peu de résultats.",
+      "Two years through computer science at EPSI (DevOps, systems and networks) before specialising in cybersecurity at Guardia. Starting with infrastructure, containers, and build pipelines turned out to be the best foundation for security engineering: you cannot reason about how a system fails until you have built one, broken a control on purpose, and watched what actually stops an attacker.",
+      "Deux ans d'informatique à l'EPSI (DevOps, systèmes et réseaux) avant de basculer sur la cybersécurité à Guardia. Commencer par l'infrastructure, les conteneurs et les pipelines de build aura été la meilleure école d'ingénierie sécurité : on ne comprend comment un système cède qu'en l'ayant monté soi-même et en cassant volontairement ses contrôles pour vérifier ce qui tient vraiment.",
     ),
     tr(
-      "The apprenticeship at Arvato is second-line GRC inside Internal Control: EBIOS RM risk analyses, ISO 27001 and ISREG alignment, certification readiness and ISMS continuous improvement, PSSI and policy drafting, supplier assessments, vulnerability management. The work is governance-layer — translating frameworks into decisions an organisation can actually execute, then keeping the evidence that it did. What I am building toward is a DevSecOps and GRC profile: enough GRC to be credible on governance, enough engineering to secure the pipelines and the infrastructure the code ships through. Since September 2026 I have been on a Mastère in offensive and defensive cybersecurity, still in apprenticeship at Arvato, through to September 2028. The throughline is secure by design — policy without operational instrumentation is assumption, detection without governance accountability is noise no one owns, and the connective tissue between them is where security actually lives.",
-      "Mon alternance chez Arvato, c'est de la GRC de seconde ligne au sein du Contrôle Interne : analyses de risques EBIOS RM, alignement ISO 27001 et ISREG, préparation à la certification et amélioration continue du SMSI, rédaction de la PSSI et des politiques, évaluation des fournisseurs, gestion des vulnérabilités. Tout se joue au niveau de la gouvernance : transformer des référentiels en décisions qu'une organisation peut vraiment appliquer, puis garder la trace qu'elle l'a fait. Mon cap, c'est un profil DevSecOps et GRC : assez de GRC pour peser sur la gouvernance, assez de technique pour sécuriser les pipelines et l'infrastructure par lesquels passe le code. Depuis septembre 2026, je poursuis un Mastère en cybersécurité offensive et défensive, toujours en alternance chez Arvato, jusqu'en septembre 2028. Le fil rouge reste le secure by design : une politique sans instrumentation opérationnelle n'est qu'un pari, une détection sans gouvernance qui l'assume n'est qu'un bruit dont personne ne répond, et c'est précisément dans ce qui relie les deux que la sécurité prend vraiment corps.",
+      "My target role is Security Engineering and DevSecOps: container hardening, dynamic secrets with HashiCorp Vault, secretless cloud delivery through Terraform and Entra ID OIDC, blocking SAST/SCA/DAST CI pipelines, and active ramp-up on Kubernetes (K8s) security. Alongside those engineering labs, my apprenticeship at Arvato runs inside second-line Internal Control where I act as PMO for the ISO 27001 implementation (steering the certification roadmap across IT and business teams, 5 EBIOS RM risk analyses, JIRA/CVSS vulnerability triage, field audits), while pursuing an offensive/defensive Mastère through September 2028. Governance is my force multiplier: policies only matter when they translate into hardened pipelines, least-privilege infrastructure, and verifiable evidence.",
+      "Mon cap prioritaire, c'est l'Ingénierie Sécurité et le DevSecOps : durcissement de conteneurs, secrets dynamiques avec HashiCorp Vault, déploiement cloud sans secret via Terraform et Entra ID OIDC, pipelines CI SAST/SCA/DAST bloquants, et montée en compétence active sur la sécurité Kubernetes (K8s). En parallèle de ces labs techniques, j'interviens chez Arvato comme PMO de l'implémentation ISO 27001 (pilotage de la feuille de route entre IT et métiers, 5 analyses EBIOS RM, priorisation de vulnérabilités JIRA/CVSS, audits terrain), tout en poursuivant un Mastère offensif et défensif jusqu'en septembre 2028. La gouvernance est un démultiplicateur : une politique n'a de valeur que traduite en pipelines durcis, en infrastructure au moindre privilège et en preuves vérifiables.",
     ),
   ];
 
   return (
     <section
+      id="about"
       data-section-id={section("about").id}
       aria-label={tr("About", "À propos")}
+      className="about-section about-section--bone"
       style={{
-        backgroundColor: "var(--color-void)",
-        padding: "clamp(4rem, 8vw, 8rem) clamp(1.5rem, 4vw, 3rem)",
+        padding: "clamp(4.5rem, 8.5vw, 8rem) clamp(1.5rem, 4vw, 3rem)",
         position: "relative",
       }}
     >
-      {/* Section label */}
-      <div
-        aria-hidden="true"
-        style={{
-          fontFamily: "var(--font-jetbrains-mono)",
-          fontSize: "0.75rem",
-          color: "var(--color-blood)",
-          letterSpacing: "0.1em",
-          marginBottom: "clamp(3rem, 6vw, 5rem)",
-        }}
-      >
-        {tr(sectionLabel("about", "en"), sectionLabel("about", "fr"))}
+      <div className="about-eyebrow-row" aria-hidden="true">
+        <span className="about-eyebrow-badge">
+          {tr(sectionLabel("about", "en"), sectionLabel("about", "fr"))}
+        </span>
+        <span className="about-eyebrow-meta">
+          {tr("DOSSIER · SECURITY ENGINEER & DEVSECOPS", "DOSSIER · INGÉNIEUR SÉCURITÉ & DEVSECOPS")}
+        </span>
       </div>
 
-      <div data-reveal="" style={{ "--reveal-y": "40px", "--reveal-duration": "0.9s" } as React.CSSProperties}>
-        {/* Display quote */}
+      <div data-reveal="" style={{ "--reveal-y": "36px", "--reveal-duration": "0.8s" } as React.CSSProperties}>
         <p
           aria-label={t(profile.bio)}
-          style={{
-            fontFamily: "var(--font-instrument-serif)",
-            fontStyle: "italic",
-            fontSize: "clamp(1.8rem, 4.5vw, 4rem)",
-            lineHeight: 1.08,
-            color: "var(--color-bone)",
-            letterSpacing: "-0.02em",
-            margin: "0 0 clamp(3rem, 6vw, 5rem)",
-            maxWidth: "24ch",
-          }}
+          className="about-statement"
         >
           {t(profile.bio)}
         </p>
 
         <div className="about-grid">
-          {/* The sheet. A labelled group, not an <aside>: a complementary
-              landmark inside the About region is one landmark nested in
-              another. */}
           <dl className="about-facts" aria-label={tr("Profile facts", "Repères du profil")}>
             {facts.map(([label, value]) => (
               <div key={label} className="about-fact">
@@ -96,10 +79,6 @@ export function SectionAbout({ l }: { l: Locale }) {
             ))}
           </div>
 
-          {/* Ghost year: decoration, so generated content (.ghost-year in
-              globals.css), like the dispatch ghosts. As DOM text it was
-              real text at 1.1:1, a contrast failure aria-hidden does not
-              excuse. */}
           <div aria-hidden="true" className="ghost-year about-ghost" data-year={String(new Date().getFullYear())} />
         </div>
       </div>

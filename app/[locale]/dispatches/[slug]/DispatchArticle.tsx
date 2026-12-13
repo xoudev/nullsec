@@ -67,7 +67,9 @@ export function DispatchArticle({
         <div
           style={{
             display: "flex",
-            gap: "1.5rem",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "0.75rem 1.5rem",
             fontFamily: "var(--font-jetbrains-mono)",
             fontSize: "0.75rem",
             color: "var(--color-ash)",
@@ -75,6 +77,9 @@ export function DispatchArticle({
             marginBottom: "1.25rem",
           }}
         >
+          <span style={{ color: "var(--color-blood)", letterSpacing: "0.1em" }}>
+            {t(post.tag)}
+          </span>
           <time dateTime={post.date}>{formatDate(post.date)}</time>
           <span aria-label={`${post.readTime} ${tr("read", "de lecture")}`}>
             {post.readTime} {tr("read", "de lecture")}
@@ -157,6 +162,30 @@ export function DispatchArticle({
               marginBottom: "clamp(1.5rem, 2.5vw, 2rem)",
             }}
           />
+
+          {/* Scope / Topic label */}
+          <div
+            style={{
+              fontFamily: "var(--font-jetbrains-mono)",
+              fontSize: "0.75rem",
+              color: "var(--color-ash)",
+              letterSpacing: "0.15em",
+              marginBottom: "0.6rem",
+            }}
+          >
+            {tr("DOMAIN", "DOMAINE")}
+          </div>
+          <div
+            style={{
+              fontFamily: "var(--font-jetbrains-mono)",
+              fontSize: "0.8rem",
+              color: "var(--color-blood)",
+              letterSpacing: "0.08em",
+              marginBottom: "clamp(1.5rem, 2.5vw, 2rem)",
+            }}
+          >
+            {t(post.tag)}
+          </div>
 
           {/* Published label */}
           <div

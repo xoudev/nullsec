@@ -51,10 +51,10 @@ export function SectionDispatches({ l }: { l: Locale }) {
           letterSpacing: "-0.02em",
           color:         "var(--color-bone)",
           margin:        "0 0 clamp(2.5rem, 5vw, 4rem)",
-          maxWidth:      "20ch",
+          maxWidth:      "22ch",
         }}
       >
-        {tr("Notes from the noise floor.", "Des notes prises au ras du bruit.")}
+        {tr("Technical notes and field write-ups.", "Retours d'expérience et notes techniques.")}
       </h2>
 
       <ul style={{ listStyle: "none", padding: 0, margin: 0 }} aria-label={tr("Writing", "Écrits")}>
@@ -76,19 +76,21 @@ export function SectionDispatches({ l }: { l: Locale }) {
             >
               {/* ── Text block ── */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                {/* Date + read time */}
+                {/* Domain tag + date + read time */}
                 <div
-                  aria-hidden="true"
                   style={{
                     display:       "flex",
-                    gap:           "1.5rem",
+                    flexWrap:      "wrap",
+                    alignItems:    "center",
+                    gap:           "0.75rem 1.25rem",
                     fontFamily:    "var(--font-jetbrains-mono)",
                     fontSize:      "0.75rem",
                     color:         "var(--color-ash)",
                     letterSpacing: "0.06em",
-                    marginBottom:  "0.75rem",
+                    marginBottom:  "0.65rem",
                   }}
                 >
+                  <span className="dispatch-tag">{t(post.tag)}</span>
                   <time dateTime={post.date}>{formatDate(post.date, locale)}</time>
                   <span>{post.readTime}</span>
                 </div>

@@ -15,19 +15,19 @@ export function generateStaticParams() {
 const COPY = {
   en: {
     title: "Fieldwork",
-    metaTitle: "Security projects and case studies",
-    heading: "Proof over promises.",
+    metaTitle: "Security engineering and DevSecOps projects",
+    heading: "Labs, tools and architectures.",
     intro:
-      "Case studies from GRC, detection engineering, homelab infrastructure and a few creative builds. Each entry keeps the same shape: context, role, what shipped, and the outcome.",
-    description: `Projects by ${profile.fullName}: Toron and Hune, two products designed for compliance and security, CyberLearn, GRC dossiers, a cryptographic audit, a homelab.`,
+      "Case studies across DevSecOps, cloud IaC, container hardening, AppSec, homelab detection, and GRC. Each file follows the same structure: context, role, deliverables, and verifiable outcome.",
+    description: `Projects by ${profile.fullName}: Hardened Flask App (Vault & CI/CD), Hardened Azure Infrastructure (Terraform & OIDC), Hune, CyberLearn, Zero Trust, Toron.`,
   },
   fr: {
     title: "Travaux de terrain",
-    metaTitle: "Projets et études de cas cybersécurité",
-    heading: "Des preuves, pas des promesses.",
+    metaTitle: "Projets ingénierie sécurité et DevSecOps",
+    heading: "Labs, outils et architectures.",
     intro:
-      "Études de cas en GRC, ingénierie de détection, infrastructure homelab et quelques projets créatifs. Chaque fiche suit la même trame : contexte, rôle, livrables et résultat.",
-    description: `Projets de ${profile.fullName} : Toron et Hune, deux produits de conformité et de sécurité, CyberLearn, des dossiers GRC, un audit cryptographique, un homelab.`,
+      "Études de cas en DevSecOps, IaC cloud, durcissement conteneur, AppSec, détection homelab et GRC. Chaque dossier suit la même trame : contexte, rôle, livrables et résultat vérifiable.",
+    description: `Projets de ${profile.fullName} : Hardened Flask App (Vault et CI/CD), Hardened Azure Infrastructure (Terraform et OIDC), Hune, CyberLearn, Zero Trust, Toron.`,
   },
 } as const;
 

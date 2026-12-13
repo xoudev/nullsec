@@ -11,16 +11,17 @@
 
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const load = (rel) => import(pathToFileURL(join(root, rel)).href);
 
-const { profile } = await import(join(root, "profile.ts"));
-const { work } = await import(join(root, "content/work.ts"));
-const { toolkitDomains } = await import(join(root, "content/toolkit.ts"));
-const { clearances } = await import(join(root, "content/clearances.ts"));
+const { profile } = await load("profile.ts");
+const { work } = await load("content/work.ts");
+const { toolkitDomains } = await load("content/toolkit.ts");
+const { clearances } = await load("content/clearances.ts");
 const { NodeCompiler } = require("@myriaddreamin/typst-ts-node-compiler");
 
 // ── Per-language data assembly ──────────────────────────────────────────────
@@ -66,15 +67,15 @@ function build(loc) {
   const en = loc === "en";
 
   return ats({
-    role: en ? "Cybersecurity · DevSecOps & GRC" : "Cybersécurité · DevSecOps & GRC",
-    // Factual summary — ATS reads it first. Keyword detail lives in Skills, so
+    role: en ? "Security Engineer · DevSecOps" : "Ingénieur Sécurité · DevSecOps",
+    // Factual summary: ATS reads it first. Keyword detail lives in Skills, so
     // this stays two lines and names only the through-line.
     pitch: en
-      ? "ISMS apprentice, second line of defence at Arvato: ISMS, EBIOS RM risk analysis, ISO 27001 compliance, policy and third-party assessment. Heading for DevSecOps and GRC; Mastère (offensive & defensive) since Sept 2026."
-      : "Alternant SMSI, deuxième ligne de défense chez Arvato : SMSI, analyses de risques EBIOS RM, conformité ISO 27001, politiques et évaluation des tiers. Cap sur le DevSecOps et la GRC ; Mastère offensif et défensif depuis sept. 2026.",
+      ? "Security Engineer & DevSecOps profile: container runtime hardening (Chainguard, seccomp), HashiCorp Vault, secretless Terraform Azure OIDC, blocking SAST/SCA/DAST CI pipelines, and Kubernetes (K8s) ramp-up, paired with ISO 27001 PMO and vulnerability management at Arvato."
+      : "Profil Ingénieur Sécurité & DevSecOps : durcissement runtime conteneurs (Chainguard, seccomp), HashiCorp Vault, IaC Terraform Azure OIDC sans secret, pipelines CI SAST/SCA/DAST bloquants et montée en compétence Kubernetes (K8s), adossés au rôle de PMO ISO 27001 chez Arvato.",
     availability: en
       ? "APPRENTICE @ ARVATO UNTIL SEPT 2028 · MASTÈRE 2026-2028 · FULL-TIME FROM SEPT 2028"
-      : "ALTERNANT @ ARVATO JUSQU'À SEPT. 2028 · MASTÈRE 2026-2028 · TEMPS PLEIN DÈS SEPT. 2028",
+      : "ALTERNANT @ ARVATO JUSQU'À SEPT. 2028 · MASTÈRE 2026-2028 · CDI DÈS SEPT. 2028",
     contact: {
       email: profile.email,
       location: `${profile.city}, ${en ? profile.country : "France"}`,
@@ -83,8 +84,8 @@ function build(loc) {
       linkedin: linkFrom(profile.linkedin),
     },
     labels: en
-      ? { experience: "Experience", projects: "Projects", certifications: "Certifications", education: "Education", skills: "Skills", languages: "Languages" }
-      : { experience: "Expérience", projects: "Projets", certifications: "Certifications", education: "Formation", skills: "Compétences", languages: "Langues" },
+      ? { experience: "Experience", projects: "Security Engineering & DevSecOps Labs", certifications: "Certifications", education: "Education", skills: "Technical Stack", languages: "Languages" }
+      : { experience: "Expérience Professionnelle", projects: "Labs Ingénierie Sécurité & DevSecOps", certifications: "Certifications", education: "Formation", skills: "Stack Technique", languages: "Langues" },
     // Only the current role is worth bullets on one page. The two 2024/2025
     // dev internships predate the cybersecurity track and were each taking
     // three lines, so Projects ended up rivalling Experience for weight; they

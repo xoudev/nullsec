@@ -17,7 +17,6 @@ export type ToolkitEvidence = {
 }[];
 import { useT } from "@/lib/i18n";
 import { section, sectionLabel } from "@/lib/sections";
-import { spell } from "@/lib/spell";
 
 // Initial clip for the bone title panel's reveal, depending on which side it sits.
 // Percent units throughout so GSAP interpolates the wipe cleanly.
@@ -147,10 +146,13 @@ export function SectionToolkit({ evidence }: { evidence: ToolkitEvidence }) {
   // Cancel any in-flight title scrambles on unmount.
   useEffect(() => () => { scrambleCancels.current.forEach((c) => c()); }, []);
 
-  // Hover the bone title panel → "decode" the title + flip its index to blood.
+  // Hover the bone title panel: decode the title + highlight its index chip with AA contrast (void on blood = 6.72:1).
   const enterTitle = (d: number) => {
     const idx = indexRefs.current[d];
-    if (idx) idx.style.color = "var(--color-blood)";
+    if (idx) {
+      idx.style.backgroundColor = "var(--color-blood)";
+      idx.style.color = "var(--color-void)";
+    }
     if (prefersReduced) return;
     const h = titleTextRefs.current[d];
     if (!h) return;
@@ -159,11 +161,15 @@ export function SectionToolkit({ evidence }: { evidence: ToolkitEvidence }) {
   };
   const leaveTitle = (d: number) => {
     const idx = indexRefs.current[d];
-    if (idx) idx.style.color = "rgba(10,10,11,0.72)";
+    if (idx) {
+      idx.style.backgroundColor = "transparent";
+      idx.style.color = "rgba(15,15,18,0.72)";
+    }
   };
 
   return (
     <section
+      id="toolkit"
       ref={sectionRef}
       data-section-id={section("toolkit").id}
       aria-label={tr("Toolkit: competence domains", "Outillage : domaines de compétences")}
@@ -201,7 +207,7 @@ export function SectionToolkit({ evidence }: { evidence: ToolkitEvidence }) {
           }}
         >
           {tr(
-            `${toolkitEntryCount} ENTRIES — ${String(toolkitDomains.length).padStart(2, "0")} DOMAINS`,
+            `${toolkitEntryCount} ENTRIES · ${String(toolkitDomains.length).padStart(2, "0")} DOMAINS`,
             `${toolkitEntryCount} ENTRÉES · ${String(toolkitDomains.length).padStart(2, "0")} DOMAINES`,
           )}
         </span>
@@ -220,11 +226,7 @@ export function SectionToolkit({ evidence }: { evidence: ToolkitEvidence }) {
             maxWidth: "20ch",
           }}
         >
-          {/* What the section holds, not a slogan (see SectionClearance). */}
-          {tr(
-            `${spell(toolkitDomains.length, "en", { capital: true })} domains, DevSecOps and GRC first.`,
-            `${spell(toolkitDomains.length, "fr", { capital: true })} domaines, DevSecOps et GRC en tête.`,
-          )}
+          {tr("Security and engineering stack.", "Stack technique et sécurité.")}
         </h2>
       </div>
       <p aria-hidden="true" className="toolkit-hint">
@@ -269,12 +271,15 @@ export function SectionToolkit({ evidence }: { evidence: ToolkitEvidence }) {
                   ref={(el) => { indexRefs.current[d] = el; }}
                   aria-hidden="true"
                   style={{
+                    alignSelf: "flex-start",
                     fontFamily: "var(--font-jetbrains-mono)",
                     fontSize: "0.75rem",
-                    color: "rgba(10,10,11,0.72)",
+                    color: "rgba(15,15,18,0.72)",
                     letterSpacing: "0.12em",
                     marginBottom: "0.85rem",
-                    transition: "color 0.2s ease",
+                    padding: "0.15em 0.45em",
+                    marginLeft: "-0.45em",
+                    transition: "color 0.2s ease, background-color 0.2s ease",
                   }}
                 >
                   {String(d + 1).padStart(2, "0")} {"//"}

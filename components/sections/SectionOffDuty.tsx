@@ -42,7 +42,7 @@ export function SectionOffDuty({ l }: { l: Locale }) {
             maxWidth: "22ch",
           }}
         >
-          {tr("Same focus, different targets.", "La même concentration, d'autres cibles.")}
+          {tr("Outside the terminal.", "En dehors du terminal.")}
         </h2>
       </div>
 

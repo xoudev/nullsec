@@ -3,7 +3,8 @@
 // `proof` is a short, truthful evidence line revealed on hover/focus; omit when
 // there is nothing concrete to point at rather than inventing one.
 // `proofHref` links to an internal case study when the skill is demonstrated there.
-// Order is the profile's: DevSecOps and GRC first, the rest after.
+// Order reflects the target profile: DevSecOps, Cloud and Security Engineering first;
+// GRC and governance as a complementary foundation.
 
 import type { Localized } from "@/lib/i18n";
 
@@ -14,270 +15,180 @@ export type ToolkitEntry = {
 };
 
 export type ToolkitDomain = {
-  title: Localized<string>; // display title, e.g. "GRC / RISK"
+  title: Localized<string>;
   entries: ToolkitEntry[];
 };
 
 export const toolkitDomains: ToolkitDomain[] = [
   {
-    title: { en: "DEVSECOPS / INFRA", fr: "DEVSECOPS / INFRA" },
+    title: { en: "DEVSECOPS / CLOUD", fr: "DEVSECOPS / CLOUD" },
     entries: [
       {
-        label: "CI/CD",
+        label: "Terraform",
         proof: {
-          en: "Lint and build on every PR · NULLSEC",
-          fr: "Lint et build à chaque PR · NULLSEC",
+          en: "Azure IaC, Entra ID remote state, Trivy gate · Hardened Azure",
+          fr: "IaC Azure, state distant Entra ID, gate Trivy · Hardened Azure",
         },
-        proofHref: "/work/nullsec",
+        proofHref: "/work/hardened-azure-infrastructure",
+      },
+      {
+        label: "Azure / Entra OIDC",
+        proof: {
+          en: "Secretless GitHub to Entra ID federation, Key Vault deny-by-default",
+          fr: "Fédération GitHub vers Entra ID sans secret, Key Vault en Deny par défaut",
+        },
+        proofHref: "/work/hardened-azure-infrastructure",
+      },
+      {
+        label: "HashiCorp Vault",
+        proof: {
+          en: "Dynamic PostgreSQL credentials (1h TTL) · Hardened Flask App",
+          fr: "Identifiants PostgreSQL dynamiques (TTL 1 h) · Hardened Flask App",
+        },
+        proofHref: "/work/hardened-flask-app",
+      },
+      {
+        label: "Docker & Seccomp",
+        proof: {
+          en: "Chainguard digest-pinned, non-root, read-only, cap_drop ALL, custom seccomp",
+          fr: "Chainguard épinglée par digest, non-root, read-only, cap_drop ALL, seccomp custom",
+        },
+        proofHref: "/work/hardened-flask-app",
+      },
+      {
+        label: "Kubernetes (K8s · learning)",
+        proof: {
+          en: "Actively learning K8s security: cluster hardening, RBAC, NetworkPolicies and pod isolation",
+          fr: "En montée en compétence K8s : durcissement de clusters, RBAC, NetworkPolicies et isolation pods",
+        },
+      },
+      {
+        label: "GitHub Actions CI/CD",
+        proof: {
+          en: "SHA-pinned actions, split runners, SAST/SCA/DAST gates",
+          fr: "Actions épinglées par SHA, runners séparés, gates SAST/SCA/DAST",
+        },
+        proofHref: "/work/hardened-flask-app",
+      },
+      {
+        label: "Trivy & Semgrep",
+        proof: {
+          en: "Blocking Dockerfile, IaC, dependency and code scans + dated exceptions",
+          fr: "Scans bloquants Dockerfile, IaC, dépendances et code + exceptions datées",
+        },
+        proofHref: "/work/hardened-flask-app",
+      },
+      {
+        label: "Gitleaks & Hadolint",
+        proof: {
+          en: "Full git history secret scanning and Dockerfile linting in CI",
+          fr: "Scan de secrets sur tout l'historique git et lint Dockerfile en CI",
+        },
+        proofHref: "/work/hardened-flask-app",
+      },
+      {
+        label: "OWASP ZAP (DAST)",
+        proof: {
+          en: "Baseline scan against running container stack + justified rule exclusions",
+          fr: "Scan baseline sur la stack en marche + exclusions de règles justifiées",
+        },
+        proofHref: "/work/hardened-flask-app",
       },
       {
         label: "CSP / HSTS",
         proof: {
-          en: "Same-origin CSP, HSTS preload, security.txt · NULLSEC",
-          fr: "CSP limitée au domaine, HSTS preload, security.txt · NULLSEC",
+          en: "Strict CSP, X-Frame-Options DENY, nosniff, COOP/CORP · Hardened Flask App",
+          fr: "CSP stricte, X-Frame-Options DENY, nosniff, COOP/CORP · Hardened Flask App",
         },
-        proofHref: "/work/nullsec",
+        proofHref: "/work/hardened-flask-app",
+      },
+    ],
+  },
+  {
+    title: { en: "INFRASTRUCTURE / NETWORK", fr: "INFRASTRUCTURE / RÉSEAU" },
+    entries: [
+      {
+        label: "Stormshield",
+        proof: {
+          en: "CSNA certified (80%) · NGFW architecture design",
+          fr: "Certifié CSNA (80 %) · conception d'architecture NGFW",
+        },
+        proofHref: "/work/zero-trust-architecture",
       },
       {
-        label: "Docker",
+        label: "VLAN Segmentation",
         proof: {
-          en: "Docker Compose lab · Hune",
-          fr: "Lab Docker Compose · Hune",
+          en: "11 VLANs, deny-by-default flow matrix + Azure VNet / NSG",
+          fr: "11 VLANs, matrice de flux en refus par défaut + VNet / NSG Azure",
         },
-        proofHref: "/work/hune",
+        proofHref: "/work/zero-trust-architecture",
       },
       {
-        label: "Kubernetes",
+        label: "Proxmox VE",
         proof: {
-          en: "Orchestration labs",
-          fr: "Labs d'orchestration",
-        },
-      },
-      {
-        label: "Ansible",
-        proof: {
-          en: "Provisioning automation",
-          fr: "Automatisation du provisionnement",
-        },
-      },
-      {
-        label: "Proxmox",
-        proof: {
-          en: "Homelab hypervisor",
-          fr: "Hyperviseur du homelab",
+          en: "Homelab hypervisor and 3-site HA cluster design",
+          fr: "Hyperviseur du homelab et conception de cluster HA 3 sites",
         },
         proofHref: "/work/homelab-proxmox",
       },
       {
         label: "Linux",
         proof: {
-          en: "CachyOS daily driver · homelab",
-          fr: "CachyOS au quotidien · homelab",
+          en: "CachyOS daily driver · cgroups, capabilities, self-hosted runner",
+          fr: "CachyOS au quotidien · cgroups, capabilities, runner self-hosted",
         },
         proofHref: "/work/homelab-proxmox",
       },
       {
-        label: "Git",
+        label: "Active Directory",
         proof: {
-          en: "Version control everywhere",
-          fr: "Gestion de versions sur tous les projets",
+          en: "Hybrid AD, 0/1/2 tiering, GPO hardening",
+          fr: "AD hybride, tiering 0/1/2, durcissement par GPO",
         },
-      },
-    ],
-  },
-  {
-    title: { en: "GRC / RISK", fr: "GRC / RISQUE" },
-    entries: [
-      {
-        label: "EBIOS RM",
-        proof: {
-          en: "Risk analyses · Arvato + Space GRC Mission",
-          fr: "Analyses de risques · Arvato + Space GRC Mission",
-        },
-        proofHref: "/work/space-grc-mission",
+        proofHref: "/work/zero-trust-architecture",
       },
       {
-        label: "ISO 27001",
+        label: "IPSec VPN & Teleport",
         proof: {
-          en: "ISMS alignment · Arvato + Space GRC Mission",
-          fr: "Alignement du SMSI · Arvato + Space GRC Mission",
+          en: "Full-mesh IKEv2 across 3 sites and SSH bastion",
+          fr: "Maillage complet IKEv2 sur 3 sites et bastion SSH",
         },
-        proofHref: "/work/space-grc-mission",
+        proofHref: "/work/zero-trust-architecture",
       },
       {
-        label: "NIS2",
+        label: "Ansible",
         proof: {
-          en: "NIS2 compliance · Arvato",
-          fr: "Conformité NIS2 · Arvato",
-        },
-      },
-      {
-        label: "MITRE ATT&CK",
-        proof: {
-          en: "Threat modelling & detection mapping",
-          fr: "Modélisation des menaces et cartographie des détections",
-        },
-      },
-      {
-        label: "Vulnerability Mgmt (CVSS)",
-        proof: {
-          en: "Vuln management via JIRA · Arvato",
-          fr: "Gestion des vulnérabilités via JIRA · Arvato",
-        },
-      },
-      {
-        label: "PSSI & Policy",
-        proof: {
-          en: "Security-policy drafting · Arvato",
-          fr: "Rédaction de la politique de sécurité · Arvato",
-        },
-      },
-      {
-        label: "Training & Awareness",
-        proof: {
-          en: "Creation of training · Arvato",
-          fr: "Création de formations · Arvato",
-        },
-      },
-      {
-        label: "CIS Benchmark",
-        proof: {
-          en: "Level 1/2 hardening, scanner-verified",
-          fr: "Durcissement niveau 1 et 2, vérifié par scanner",
+          en: "Idempotent provisioning and hardening playbooks",
+          fr: "Playbooks de provisionnement et durcissement idempotents",
         },
         proofHref: "/work/zero-trust-architecture",
       },
     ],
   },
   {
-    title: { en: "ENGINEERING / WEB", fr: "INGÉNIERIE / WEB" },
+    title: { en: "APPSEC / DEFENSE", fr: "APPSEC / DÉFENSE" },
     entries: [
       {
-        label: "TypeScript",
+        label: "PostgreSQL RLS",
         proof: {
-          en: "CyberLearn · NULLSEC",
-          fr: "CyberLearn · NULLSEC",
+          en: "Fail-closed row-level tenant isolation · CyberLearn & Toron",
+          fr: "Isolation multi-tenant au niveau ligne (fail-closed) · CyberLearn et Toron",
         },
         proofHref: "/work/cyberlearn",
       },
       {
-        label: "Next.js",
+        label: "mTLS & Ed25519",
         proof: {
-          en: "CyberLearn · NULLSEC",
-          fr: "CyberLearn · NULLSEC",
+          en: "Offline double-signing and step-ca enrolment · Hune",
+          fr: "Double signature hors ligne et enrôlement step-ca · Hune",
         },
-        proofHref: "/work/cyberlearn",
+        proofHref: "/work/hune",
       },
       {
-        label: "React",
+        label: "Wazuh XDR",
         proof: {
-          en: "CyberLearn · NULLSEC",
-          fr: "CyberLearn · NULLSEC",
-        },
-        proofHref: "/work/cyberlearn",
-      },
-      {
-        label: "Turborepo",
-        proof: {
-          en: "CyberLearn monorepo",
-          fr: "Monorepo CyberLearn",
-        },
-        proofHref: "/work/cyberlearn",
-      },
-      {
-        label: "Supabase",
-        proof: {
-          en: "CyberLearn backend",
-          fr: "Backend CyberLearn",
-        },
-        proofHref: "/work/cyberlearn",
-      },
-      {
-        label: "PostgreSQL",
-        proof: {
-          en: "RLS hardening · CyberLearn",
-          fr: "Durcissement RLS · CyberLearn",
-        },
-        proofHref: "/work/cyberlearn",
-      },
-      {
-        label: "Prisma",
-        proof: {
-          en: "Data layer · CyberLearn",
-          fr: "Couche de données · CyberLearn",
-        },
-        proofHref: "/work/cyberlearn",
-      },
-      {
-        label: "Tailwind",
-        proof: {
-          en: "NULLSEC · CyberLearn",
-          fr: "NULLSEC · CyberLearn",
-        },
-        proofHref: "/work/nullsec",
-      },
-      {
-        label: "GSAP",
-        proof: {
-          en: "Motion · NULLSEC",
-          fr: "Animations · NULLSEC",
-        },
-        proofHref: "/work/nullsec",
-      },
-      {
-        label: "Lenis",
-        proof: {
-          en: "Smooth scroll · NULLSEC",
-          fr: "Défilement fluide · NULLSEC",
-        },
-        proofHref: "/work/nullsec",
-      },
-      {
-        label: "Typst",
-        proof: {
-          en: "CV-as-code · NULLSEC",
-          fr: "CV-as-code · NULLSEC",
-        },
-        proofHref: "/work/nullsec",
-      },
-    ],
-  },
-  {
-    title: { en: "BLUE TEAM / DEFENSE", fr: "BLUE TEAM / DÉFENSE" },
-    entries: [
-      {
-        label: "Stormshield",
-        proof: {
-          en: "CSNA certified · NGFW architecture design",
-          fr: "Certifié CSNA · conception d'architecture NGFW",
-        },
-        proofHref: "/work/zero-trust-architecture",
-      },
-      {
-        label: "Wazuh",
-        proof: {
-          en: "SIEM in the homelab",
-          fr: "SIEM dans le homelab",
-        },
-        proofHref: "/work/homelab-proxmox",
-      },
-      {
-        // No proof line: the homelab case study documents Wazuh but not Zabbix,
-        // and this file's own rule is "truthful evidence or nothing".
-        label: "Zabbix",
-      },
-      {
-        label: "Wireshark",
-        proof: {
-          en: "Traffic analysis · labs & CTF",
-          fr: "Analyse du trafic · labs et CTF",
-        },
-      },
-      {
-        label: "Log & Traffic Analysis",
-        proof: {
-          en: "Detection engineering · homelab",
-          fr: "Ingénierie de détection · homelab",
+          en: "Live SIEM detection engineering in the homelab",
+          fr: "Ingénierie de détection SIEM sur vrais journaux dans le homelab",
         },
         proofHref: "/work/homelab-proxmox",
       },
@@ -289,105 +200,131 @@ export const toolkitDomains: ToolkitDomain[] = [
         },
         proofHref: "/work/zero-trust-architecture",
       },
-    ],
-  },
-  {
-    title: { en: "NETWORK / IDENTITY", fr: "RÉSEAU / IDENTITÉ" },
-    entries: [
       {
-        label: "Active Directory",
+        label: "Side-Channel / STM32",
         proof: {
-          en: "Hybrid AD, 0/1/2 tiering, GPO hardening",
-          fr: "AD hybride, tiering 0/1/2, durcissement par GPO",
+          en: "Median timing attack recovery via UART/JTAG · Cryptographic Audit",
+          fr: "Attaque temporelle sur médiane via UART/JTAG · Audit Cryptographique",
         },
-        proofHref: "/work/zero-trust-architecture",
+        proofHref: "/work/cryptographic-audit",
       },
       {
-        label: "VLAN Segmentation",
+        label: "Burp Suite & Wireshark",
         proof: {
-          en: "11 VLANs, deny-by-default flow matrix",
-          fr: "11 VLANs, matrice de flux en refus par défaut",
+          en: "Web pentest and traffic analysis · Root-Me & labs",
+          fr: "Pentest web et analyse de trafic · Root-Me et labs",
         },
-        proofHref: "/work/zero-trust-architecture",
       },
       {
-        label: "IPSec VPN",
+        label: "Nmap / Metasploit / OSINT",
         proof: {
-          en: "Full-mesh IKEv2 across 3 sites",
-          fr: "Maillage complet IKEv2 sur 3 sites",
+          en: "Recon, service mapping and exploitation labs · Root-Me",
+          fr: "Reconnaissance, cartographie de services et labs · Root-Me",
         },
-        proofHref: "/work/zero-trust-architecture",
-      },
-      {
-        label: "MFA & Privileged Access",
-        proof: {
-          en: "MFA policy, hardened admin workstations, SSH bastion",
-          fr: "Politique MFA, postes d'administration durcis, bastion SSH",
-        },
-        proofHref: "/work/zero-trust-architecture",
-      },
-      {
-        label: "Teleport",
-        proof: {
-          en: "SSH bastion replacing direct access",
-          fr: "Bastion SSH en remplacement des accès directs",
-        },
-        proofHref: "/work/zero-trust-architecture",
-      },
-      {
-        label: "PowerShell",
-        proof: {
-          en: "Active Directory automation scripts",
-          fr: "Scripts d'automatisation Active Directory",
-        },
-        proofHref: "/work/zero-trust-architecture",
       },
     ],
   },
   {
-    title: { en: "OFFENSIVE / RECON", fr: "OFFENSIF / RECONNAISSANCE" },
+    title: { en: "ENGINEERING / CODE", fr: "INGÉNIERIE / CODE" },
     entries: [
       {
-        label: "Burp Suite",
+        label: "Python (Flask · Pytest)",
         proof: {
-          en: "Web pentest labs · Root-Me",
-          fr: "Labs de pentest web · Root-Me",
+          en: "Hardened API, Ruff lint, socket & error-leak unit tests",
+          fr: "API durcie, lint Ruff, tests unitaires socket et non-fuite d'erreur",
+        },
+        proofHref: "/work/hardened-flask-app",
+      },
+      {
+        label: "Bash & PowerShell",
+        proof: {
+          en: "Idempotent lab/bootstrap scripts (set -euo pipefail) & AD automation",
+          fr: "Scripts idempotents (set -euo pipefail) et automatisation AD",
+        },
+        proofHref: "/work/hardened-azure-infrastructure",
+      },
+      {
+        label: "TypeScript & Next.js 16",
+        proof: {
+          en: "Full-stack TypeScript monorepo · CyberLearn",
+          fr: "Monorepo TypeScript full-stack · CyberLearn",
+        },
+        proofHref: "/work/cyberlearn",
+      },
+      {
+        label: "React & Tailwind",
+        proof: {
+          en: "Component architecture and UI engineering · CyberLearn",
+          fr: "Architecture composants et intégration UI · CyberLearn",
+        },
+        proofHref: "/work/cyberlearn",
+      },
+      {
+        label: "Supabase & Prisma",
+        proof: {
+          en: "Data layer, PostgreSQL RLS and backend · CyberLearn",
+          fr: "Couche de données, PostgreSQL RLS et backend · CyberLearn",
+        },
+        proofHref: "/work/cyberlearn",
+      },
+      {
+        label: "Git & Supply-Chain",
+        proof: {
+          en: "SHA-pinned GitHub Actions, Dependabot, signed commits",
+          fr: "GitHub Actions épinglées par SHA, Dependabot, commits signés",
+        },
+        proofHref: "/work/hardened-flask-app",
+      },
+      {
+        label: "Typst (Docs-as-Code)",
+        proof: {
+          en: "Reproducible CV-as-code compiled from typed TypeScript source",
+          fr: "CV-as-code reproductible compilé depuis les sources TypeScript",
+        },
+      },
+    ],
+  },
+  {
+    title: { en: "GRC / GOVERNANCE", fr: "GRC / GOUVERNANCE" },
+    entries: [
+      {
+        label: "EBIOS RM",
+        proof: {
+          en: "5 risk analyses at Arvato + Space GRC Mission",
+          fr: "5 analyses de risques chez Arvato + Mission GRC Spatiale",
+        },
+        proofHref: "/work/space-grc-mission",
+      },
+      {
+        label: "ISO 27001 & NIS2",
+        proof: {
+          en: "ISMS alignment at Arvato + Toron compliance engine",
+          fr: "Alignement SMSI chez Arvato + moteur de conformité Toron",
+        },
+        proofHref: "/work/toron",
+      },
+      {
+        label: "MITRE ATT&CK",
+        proof: {
+          en: "Threat modelling and detection mapping · Zero Trust",
+          fr: "Modélisation des menaces et cartographie des détections · Zero Trust",
+        },
+        proofHref: "/work/zero-trust-architecture",
+      },
+      {
+        label: "Vulnerability Mgmt (CVSS)",
+        proof: {
+          en: "Contextual triage and SLA tracking in JIRA · Arvato",
+          fr: "Priorisation contextuelle et suivi SLA sous JIRA · Arvato",
         },
       },
       {
-        label: "Metasploit",
+        label: "PSSI & CIS Benchmark",
         proof: {
-          en: "Exploitation labs · Root-Me",
-          fr: "Labs d'exploitation · Root-Me",
+          en: "Security-policy drafting at Arvato · scanner-verified hardening",
+          fr: "Rédaction de la PSSI chez Arvato · durcissement vérifié par scanner",
         },
-      },
-      {
-        label: "Kali",
-        proof: {
-          en: "Daily offensive toolkit",
-          fr: "Arsenal offensif du quotidien",
-        },
-      },
-      {
-        label: "Nmap",
-        proof: {
-          en: "Recon & service mapping",
-          fr: "Reconnaissance et cartographie de services",
-        },
-      },
-      {
-        label: "cURL",
-        proof: {
-          en: "API testing & recon",
-          fr: "Test d'API et reconnaissance",
-        },
-      },
-      {
-        label: "OSINT",
-        proof: {
-          en: "Footprinting & recon",
-          fr: "Prise d'empreinte et reconnaissance",
-        },
+        proofHref: "/work/zero-trust-architecture",
       },
     ],
   },
@@ -398,13 +335,6 @@ export const toolkitEntryCount = toolkitDomains.reduce(
   0,
 );
 
-/**
- * Where a domain's proofs come from, read off its entries so it can never
- * drift from them: the case studies they link to (in order of first use) and
- * the contexts their proof lines name. Shown under each domain without any
- * hover, so a visitor sees at a glance that the skills are backed, then
- * hovers one for its own proof.
- */
 const EVIDENCE_CONTEXTS = ["Arvato", "CSNA", "Root-Me"];
 
 export function domainEvidence(domain: ToolkitDomain): { contexts: string[]; works: string[] } {
@@ -418,4 +348,3 @@ export function domainEvidence(domain: ToolkitDomain): { contexts: string[]; wor
   }
   return { contexts, works };
 }
-

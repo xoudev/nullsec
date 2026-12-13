@@ -117,6 +117,110 @@ export function playClick(src: string, rate = 1): void {
   node.start();
 }
 
+export type ToneKind = "tick" | "lock" | "switch" | "boot" | "whoosh";
+
+/**
+ * Lightweight Web Audio synthesized micro-sounds (15-520 ms, 0 KB assets) for
+ * tactile UI feedback: filter switch, target lock, command palette ticks,
+ * entry-gate harmonic chime, or curtain lift sweep.
+ */
+export function playTone(kind: ToneKind): void {
+  if (!ctx || !gain || muted || ctx.state !== "running") return;
+  const now = ctx.currentTime;
+
+  if (kind === "whoosh") {
+    // Low-pass filtered air sweep synced to the curtain lift into the Hero
+    const len = Math.floor(ctx.sampleRate * 0.55);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.setValueAtTime(1.4, now);
+    filter.frequency.setValueAtTime(160, now);
+    filter.frequency.exponentialRampToValueAtTime(920, now + 0.24);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.52);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.exponentialRampToValueAtTime(0.16, now + 0.14);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.54);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(gain);
+    src.start(now);
+    src.stop(now + 0.56);
+    return;
+  }
+
+  if (kind === "boot") {
+    // Subtle two-voice architectural chime when entering with audio enabled
+    const freqs = [220, 329.63, 440];
+    freqs.forEach((f, idx) => {
+      if (!ctx || !gain) return;
+      const o = ctx.createOscillator();
+      const e = ctx.createGain();
+      o.type = "sine";
+      const t0 = now + idx * 0.055;
+      o.frequency.setValueAtTime(f, t0);
+      e.gain.setValueAtTime(0.0001, t0);
+      e.gain.exponentialRampToValueAtTime(0.11, t0 + 0.04);
+      e.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.52);
+      o.connect(e);
+      e.connect(gain);
+      o.start(t0);
+      o.stop(t0 + 0.56);
+    });
+    return;
+  }
+
+  const osc = ctx.createOscillator();
+  const env = ctx.createGain();
+
+  if (kind === "tick") {
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(1180, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.022);
+    env.gain.setValueAtTime(0.16, now);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+    osc.connect(env);
+    env.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.028);
+    return;
+  }
+
+  if (kind === "switch") {
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(760, now + 0.032);
+    env.gain.setValueAtTime(0.18, now);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+    osc.connect(env);
+    env.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.04);
+    return;
+  }
+
+  // "lock": crisp two-step high confirmation chirp for BlindSpotScan / threat lock
+  osc.type = "square";
+  osc.frequency.setValueAtTime(880, now);
+  osc.frequency.setValueAtTime(1320, now + 0.026);
+  env.gain.setValueAtTime(0.08, now);
+  env.gain.exponentialRampToValueAtTime(0.001, now + 0.068);
+  osc.connect(env);
+  env.connect(gain);
+  osc.start(now);
+  osc.stop(now + 0.072);
+}
+
 /**
  * Fetch, decode, and play a sound once (suitable for boot sounds).
  * Caches the decoded buffer for subsequent calls.
@@ -172,6 +276,17 @@ export function getVolume(): number {
 export function onVolumeChange(cb: (volume: number) => void): () => void {
   volumeListeners.add(cb);
   return () => volumeListeners.delete(cb);
+}
+
+/** Explicitly set mute state (used by EntryGate audio choice) and persist. */
+export function setMuted(nextMuted: boolean): void {
+  loadPrefs();
+  muted = nextMuted;
+  if (ctx && gain) {
+    gain.gain.setTargetAtTime(muted ? 0 : volume / 100, ctx.currentTime, 0.08);
+  }
+  persistPrefs();
+  muteListeners.forEach((cb) => cb(muted));
 }
 
 /** Ramp gain to 0 or current volume over ~300 ms and notify subscribers. */
