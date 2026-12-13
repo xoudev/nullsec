@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type Lenis from "lenis";
@@ -96,15 +96,19 @@ export function ScanHUD() {
     };
   }, [pathname]);
 
+  const routeActiveId = useMemo(() => {
+    if (isHome) return null;
+    const rest = pathname.replace(/^\/(en|fr)(?=\/|$)/, "");
+    if (rest.startsWith("/work")) return section("fieldwork").id;
+    if (rest.startsWith("/dispatches")) return section("dispatches").id;
+    return "00";
+  }, [isHome, pathname]);
+
+  const currentActiveId = routeActiveId ?? activeId;
+
   // Active section tracker
   useEffect(() => {
-    if (!isHome) {
-      const rest = pathname.replace(/^\/(en|fr)(?=\/|$)/, "");
-      if (rest.startsWith("/work")) setActiveId(section("fieldwork").id);
-      else if (rest.startsWith("/dispatches")) setActiveId(section("dispatches").id);
-      else setActiveId("00");
-      return;
-    }
+    if (!isHome) return;
 
     const sections = document.querySelectorAll<HTMLElement>("section[data-section-id]");
     if (!sections.length) return;
@@ -164,7 +168,7 @@ export function ScanHUD() {
         aria-label={tr("Quick controls", "Contrôles rapides")}
       >
         <span className="chud-counter" aria-hidden="true">
-          <span className="chud-counter-num">{activeId}</span>
+          <span className="chud-counter-num">{currentActiveId}</span>
           <span>{`/${total}`}</span>
         </span>
 

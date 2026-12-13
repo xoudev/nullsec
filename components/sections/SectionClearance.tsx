@@ -103,7 +103,7 @@ export function SectionClearance() {
     let isMounted = true;
     let ctx: ReturnType<typeof gsap.context> | undefined;
 
-    loadScrollTrigger().then((ScrollTrigger) => {
+    loadScrollTrigger().then(() => {
       if (!isMounted) return;
 
       ctx = gsap.context(() => {

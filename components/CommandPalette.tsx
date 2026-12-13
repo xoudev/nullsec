@@ -23,6 +23,15 @@ export function openCommandPalette() {
 
 type CommandGroup = "actions" | "labs" | "sections";
 
+type CommandAction =
+  | { kind: "route"; href: string }
+  | { kind: "external"; url: string }
+  | { kind: "copy"; value: string; label: string }
+  | { kind: "locale" }
+  | { kind: "audio" }
+  | { kind: "intro" }
+  | { kind: "section"; id: string; key: string };
+
 type CommandItem = {
   id: string;
   group: CommandGroup;
@@ -30,7 +39,7 @@ type CommandItem = {
   meta: string;
   keywords: string;
   shortcut?: string;
-  run: () => void;
+  action: CommandAction;
 };
 
 const subscribeMute = (cb: () => void) => onMuteChange(() => cb());
@@ -108,6 +117,40 @@ export function CommandPalette() {
     [close, isHome, lp, prefersReduced, router],
   );
 
+  const executeAction = useCallback(
+    (action: CommandAction) => {
+      switch (action.kind) {
+        case "route":
+          close();
+          router.push(action.href);
+          break;
+        case "external":
+          close();
+          window.open(action.url, "_blank", "noopener,noreferrer");
+          break;
+        case "copy":
+          void copyText(action.value, action.label);
+          break;
+        case "locale":
+          close();
+          toggleLocale();
+          break;
+        case "audio":
+          toggleMute();
+          showToast(muted ? tr("AUDIO ON", "AUDIO ACTIVÉ") : tr("AUDIO MUTED", "AUDIO COUPÉ"));
+          break;
+        case "intro":
+          close();
+          window.dispatchEvent(new CustomEvent(REPLAY_INTRO_EVENT));
+          break;
+        case "section":
+          jumpToSection(action.id, action.key);
+          break;
+      }
+    },
+    [close, copyText, jumpToSection, muted, router, showToast, toggleLocale, tr],
+  );
+
   const commands = useMemo<CommandItem[]>(() => {
     const actions: CommandItem[] = [
       {
@@ -117,10 +160,7 @@ export function CommandPalette() {
         meta: "PDF · TYPST",
         keywords: "cv resume curriculum pdf download",
         shortcut: "CV",
-        run: () => {
-          close();
-          router.push(lp(docPath(CV_DOC)));
-        },
+        action: { kind: "route", href: lp(docPath(CV_DOC)) },
       },
       {
         id: "act-email",
@@ -129,9 +169,7 @@ export function CommandPalette() {
         meta: profile.email,
         keywords: "email mail contact hire recruiter",
         shortcut: "COPY",
-        run: () => {
-          void copyText(profile.email, tr("EMAIL COPIED", "EMAIL COPIÉ"));
-        },
+        action: { kind: "copy", value: profile.email, label: tr("EMAIL COPIED", "EMAIL COPIÉ") },
       },
       {
         id: "act-pgp",
@@ -140,9 +178,7 @@ export function CommandPalette() {
         meta: "ED25519 · PGP",
         keywords: "pgp gpg key public crypto verify security",
         shortcut: "PGP",
-        run: () => {
-          void copyText(profile.pgpKey, tr("PGP KEY COPIED", "CLÉ PGP COPIÉE"));
-        },
+        action: { kind: "copy", value: profile.pgpKey, label: tr("PGP KEY COPIED", "CLÉ PGP COPIÉE") },
       },
       {
         id: "act-github",
@@ -151,10 +187,7 @@ export function CommandPalette() {
         meta: "github.com/xoudev",
         keywords: "github git code source repo labs",
         shortcut: "↗",
-        run: () => {
-          close();
-          window.open(profile.github, "_blank", "noopener,noreferrer");
-        },
+        action: { kind: "external", url: profile.github },
       },
       {
         id: "act-linkedin",
@@ -163,10 +196,7 @@ export function CommandPalette() {
         meta: "linkedin.com/in/jordan-turnaco",
         keywords: "linkedin network recruiter profile",
         shortcut: "↗",
-        run: () => {
-          close();
-          window.open(profile.linkedin, "_blank", "noopener,noreferrer");
-        },
+        action: { kind: "external", url: profile.linkedin },
       },
       {
         id: "act-lang",
@@ -175,10 +205,7 @@ export function CommandPalette() {
         meta: `${locale.toUpperCase()} -> ${locale === "fr" ? "EN" : "FR"}`,
         keywords: "language langue english french fr en i18n",
         shortcut: locale === "fr" ? "EN" : "FR",
-        run: () => {
-          close();
-          toggleLocale();
-        },
+        action: { kind: "locale" },
       },
       {
         id: "act-audio",
@@ -187,10 +214,7 @@ export function CommandPalette() {
         meta: muted ? "AUDIO OFF" : "AUDIO ON",
         keywords: "audio sound mute volume son",
         shortcut: muted ? "ON" : "OFF",
-        run: () => {
-          toggleMute();
-          showToast(muted ? tr("AUDIO ON", "AUDIO ACTIVÉ") : tr("AUDIO MUTED", "AUDIO COUPÉ"));
-        },
+        action: { kind: "audio" },
       },
       {
         id: "act-intro",
@@ -199,10 +223,7 @@ export function CommandPalette() {
         meta: "INTRO · AUDIO GATE",
         keywords: "intro animation preloader boot entry son audio",
         shortcut: "▶",
-        run: () => {
-          close();
-          window.dispatchEvent(new CustomEvent(REPLAY_INTRO_EVENT));
-        },
+        action: { kind: "intro" },
       },
     ];
 
@@ -213,10 +234,7 @@ export function CommandPalette() {
       meta: item.tags.slice(0, 3).join(" · "),
       keywords: `${t(item.title)} ${item.slug} ${item.category} ${item.tags.join(" ")} ${item.year}`,
       shortcut: item.year,
-      run: () => {
-        close();
-        router.push(lp(`/work/${item.slug}`));
-      },
+      action: { kind: "route", href: lp(`/work/${item.slug}`) },
     }));
 
     const sections: CommandItem[] = SECTION_LIST.map((s) => ({
@@ -226,11 +244,11 @@ export function CommandPalette() {
       meta: tr("Jump to section", "Aller à la section"),
       keywords: `${s.id} ${s.en} ${s.fr} ${s.key} section`,
       shortcut: String(Number(s.id)),
-      run: () => jumpToSection(s.id, s.key),
+      action: { kind: "section", id: s.id, key: s.key },
     }));
 
     return [...actions, ...labs, ...sections];
-  }, [close, copyText, jumpToSection, locale, lp, muted, router, showToast, t, toggleLocale, tr]);
+  }, [locale, lp, muted, t, tr]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -303,7 +321,8 @@ export function CommandPalette() {
       setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      filtered[activeIndex]?.run();
+      const target = filtered[activeIndex];
+      if (target) executeAction(target.action);
     }
   };
 
@@ -383,7 +402,20 @@ export function CommandPalette() {
             </button>
           </div>
 
-          <div id="nullsec-palette-list" ref={listRef} className="cmd-list" role="listbox" data-lenis-prevent="">
+          <div
+            id="nullsec-palette-list"
+            ref={listRef}
+            className="cmd-list"
+            role="listbox"
+            data-lenis-prevent=""
+            onClick={(e) => {
+              const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-cmd-id]");
+              const id = btn?.dataset.cmdId;
+              if (!id) return;
+              const match = filtered.find((c) => c.id === id);
+              if (match) executeAction(match.action);
+            }}
+          >
             {filtered.length === 0 ? (
               <div className="cmd-empty">
                 {tr(
@@ -409,9 +441,9 @@ export function CommandPalette() {
                           role="option"
                           aria-selected={selected}
                           data-selected={selected ? "true" : undefined}
+                          data-cmd-id={item.id}
                           className="cmd-item"
                           onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={() => item.run()}
                         >
                           <span className="cmd-item-main">
                             <span className="cmd-item-title">{item.title}</span>

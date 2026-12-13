@@ -82,8 +82,9 @@ export function EntryGate() {
       shouldShow = false;
     }
 
+    let bootRaf = 0;
     if (shouldShow) {
-      startGate();
+      bootRaf = requestAnimationFrame(() => startGate());
     } else {
       delete document.documentElement.dataset.entryPending;
     }
@@ -91,6 +92,7 @@ export function EntryGate() {
     const onReplay = () => startGate();
     window.addEventListener(REPLAY_INTRO_EVENT, onReplay);
     return () => {
+      cancelAnimationFrame(bootRaf);
       window.removeEventListener(REPLAY_INTRO_EVENT, onReplay);
       tlRef.current?.kill();
     };

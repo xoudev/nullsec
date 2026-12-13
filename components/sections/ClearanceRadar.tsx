@@ -140,8 +140,9 @@ export function ClearanceRadar({ clearances, activeCertIndex, prefersReduced }: 
 
     const duration = activeCertIndex !== null ? 0.6 : 0.4;
 
-    gsap.killTweensOf(st.current);
-    gsap.to(st.current, {
+    const stateObj = st.current;
+    gsap.killTweensOf(stateObj);
+    gsap.to(stateObj, {
       ...target,
       duration,
       ease: "power3.inOut",
@@ -162,7 +163,7 @@ export function ClearanceRadar({ clearances, activeCertIndex, prefersReduced }: 
       });
     }
 
-    return () => { gsap.killTweensOf(st.current); };
+    return () => { gsap.killTweensOf(stateObj); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeCertIndex, prefersReduced, locale]);
 

@@ -5717,3 +5717,29 @@ body:has(.entry-door--sound:hover) .custom-cursor-cube {
     font-size: 0.68rem;
   }
 }
+
+/* ── Mobile tap-target (>= 44px) & fixed corner-HUD clearance polish ──────── */
+@media (max-width: 767px) {
+  section[data-section-id] {
+    scroll-margin-top: 4.5rem;
+  }
+  section[data-section-id]:not([data-section-id="01"]) {
+    padding-top: max(4.75rem, 12vw) !important;
+  }
+  .fws-shell {
+    padding-top: 0 !important;
+  }
+  .chud-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .idrawer-mini-btn,
+  .fws-pager-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .fws-filter-btn,
+  .sf-link {
+    min-height: 2.75rem;
+  }
+}
