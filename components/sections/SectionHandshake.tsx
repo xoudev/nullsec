@@ -1,21 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { softReveal } from "@/lib/softReveal";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { profile } from "@/profile";
+import { clearances } from "@/content/clearances";
 import { useT } from "@/lib/i18n";
 import { localePath } from "@/lib/locale";
 import { CV_DOC, docPath } from "@/lib/doc-routes";
 import { section, sectionLabel } from "@/lib/sections";
+import { playTone } from "@/lib/audio";
 import { TWERK_BANNER, fireTwerk } from "@/components/EasterEgg";
 
 type OutputLine = {
   type: "input" | "output" | "error" | "system";
   text: string;
-  // Optional per-segment colouring for aligned art (e.g. neofetch): when set,
-  // the line renders these coloured spans instead of `text`.
   parts?: { text: string; color: string }[];
 };
 
@@ -25,18 +26,24 @@ type Tr = I18n["tr"];
 
 function buildWelcome(tr: Tr): OutputLine[] {
   return [
-    { type: "system", text: "NULLSEC terminal v1.0.0" },
-    { type: "system", text: tr(`connected to ${profile.siteUrl}`, `connecté à ${profile.siteUrl}`) },
-    { type: "system", text: tr('type "help" to see available commands.', 'tapez « help » pour lister les commandes disponibles.') },
+    {
+      type: "system",
+      text: tr(
+        "nullsh v1.2 · interactive profile shell",
+        "nullsh v1.2 · shell de profil interactif",
+      ),
+    },
+    {
+      type: "system",
+      text: tr(
+        'type a command or pick one below ("help" lists all).',
+        "tapez une commande ou cliquez ci-dessous (« help » pour tout voir).",
+      ),
+    },
   ];
 }
 
-// ASCII system card — boxed "//" logo (blood) beside profile facts (bone).
-// Keys stay English (neofetch convention); values come from the profile.
 function neofetch(): OutputLine[] {
-  // ASCII-only box: the double-line box-drawing glyphs aren't in the loaded
-  // JetBrains Mono Latin subset, so they fall back to a different-width font
-  // and break the alignment. Plain +/-/| are always in the font.
   const logo = [
     "+---------+",
     "|  //  // |",
@@ -50,13 +57,13 @@ function neofetch(): OutputLine[] {
     "---------------",
     `host    ${profile.fullName} · ${profile.city}`,
     "role    ISMS apprentice · ISO 27001 PMO @ Arvato",
-    "focus   Security Engineering · DevSecOps · Cloud · GRC",
-    "labs    hardened-flask-app · hardened-azure-infrastructure",
-    "stack   Terraform · Azure OIDC · Vault · Docker · K8s (learning)",
-    "shell   nullsh v1.1.0",
+    "focus   Security Engineering · DevSecOps · Cloud",
+    "labs    hardened-flask-app · hardened-azure-infra",
+    "stack   Terraform · OIDC · Vault · Docker · K8s",
+    "shell   nullsh v1.2",
     `www     ${www}`,
   ];
-  const W = 14; // logo column width
+  const W = 13;
   const rows = Math.max(logo.length, info.length);
   const out: OutputLine[] = [];
   for (let i = 0; i < rows; i++) {
@@ -71,7 +78,6 @@ function neofetch(): OutputLine[] {
       ],
     });
   }
-  // Palette swatch — the three non-void brand colours, like a real neofetch.
   const gap = " ".repeat(W);
   out.push({ type: "output", text: "", parts: [{ text: " ", color: "var(--color-bone)" }] });
   out.push({
@@ -94,17 +100,15 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
   const argv = cmd.split(/\s+/);
   const bin = argv[0] ?? "";
 
-  // The classics every technical visitor tries first — the illusion must not
-  // break on `ls`.
   if (bin === "pwd") return [{ type: "output", text: "/home/visitor" }];
   if (bin === "cd") {
     return [{ type: "output", text: tr("nowhere to go. everything is right here.", "nulle part où aller : tout est déjà là.") }];
   }
   if (bin === "ls" || bin === "ll" || bin === "dir") {
     return [
-      { type: "output", text: "identity/    experience/  fieldwork/   toolkit/" },
-      { type: "output", text: "clearance/   about/       dispatches/  off-duty/" },
-      { type: "output", text: "cv.pdf       pgp.txt      .well-known/" },
+      { type: "output", text: "identity/   experience/  fieldwork/  toolkit/" },
+      { type: "output", text: "clearance/  about/       dispatches/ off-duty/" },
+      { type: "output", text: "cv.pdf      pgp.txt      .well-known/" },
     ];
   }
   if (bin === "cat") {
@@ -127,13 +131,11 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
   }
   if (bin === "man") {
     if (!argv[1]) return [{ type: "error", text: tr("what manual page do you want?", "quelle page de manuel voulez-vous ?") }];
-    return [{ type: "output", text: tr(`no manual entry for ${argv[1]}. this shell documents itself: type "help".`, `pas de page de manuel pour ${argv[1]}. ce shell se documente tout seul : tapez « help ».`) }];
+    return [{ type: "output", text: tr(`no manual entry for ${argv[1]}. type "help".`, `pas de manuel pour ${argv[1]}. tapez « help ».`) }];
   }
   if (bin === "rm") {
-    return [{ type: "error", text: tr("rm: read-only filesystem. grab the cv instead.", "rm : système de fichiers en lecture seule. prenez plutôt le CV.") }];
+    return [{ type: "error", text: tr("rm: read-only filesystem. grab the cv instead.", "rm : système en lecture seule. prenez plutôt le CV.") }];
   }
-  // Undocumented on purpose: absent from `help`, like rm and sudo. Shares its
-  // payload with the Konami easter egg so the two can never drift apart.
   if (bin === "twerk") {
     return [
       { type: "system", text: TWERK_BANNER },
@@ -166,46 +168,46 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
   switch (cmd) {
     case "help":
       return [
-        { type: "output", text: tr("available commands:", "commandes disponibles :") },
-        { type: "output", text: tr("  whoami   : identity and status", "  whoami   : identité et statut") },
-        { type: "output", text: tr("  labs     : flagship DevSecOps GitHub repos", "  labs     : dépôts DevSecOps phares sur GitHub") },
-        { type: "output", text: tr("  xp       : work experience", "  xp       : parcours professionnel") },
-        { type: "output", text: tr("  edu      : education", "  edu      : formation") },
-        { type: "output", text: tr("  certs    : certifications", "  certs    : certifications") },
-        { type: "output", text: tr("  skills   : skill domains", "  skills   : domaines de compétences") },
-        { type: "output", text: tr("  hire     : availability and target role", "  hire     : disponibilité et poste visé") },
-        { type: "output", text: tr("  email    : contact email", "  email    : adresse de contact") },
-        { type: "output", text: tr("  pgp      : pgp public key", "  pgp      : clé publique pgp") },
-        { type: "output", text: tr("  cv       : curriculum vitae", "  cv       : curriculum vitae") },
-        { type: "output", text: tr("  clear    : reset terminal", "  clear    : vider le terminal") },
+        { type: "output", text: tr("commands:", "commandes :") },
+        { type: "output", text: tr("  whoami    identity & status", "  whoami    identité et statut") },
+        { type: "output", text: tr("  labs      flagship DevSecOps repos", "  labs      dépôts DevSecOps phares") },
+        { type: "output", text: tr("  xp / edu  experience & education", "  xp / edu  parcours et formation") },
+        { type: "output", text: tr("  certs     CSNA & roadmap targets", "  certs     CSNA et objectifs") },
+        { type: "output", text: tr("  skills    technical domains", "  skills    domaines techniques") },
+        { type: "output", text: tr("  hire      availability & target role", "  hire      disponibilité et poste") },
+        { type: "output", text: tr("  neofetch  system summary card", "  neofetch  fiche système") },
+        { type: "output", text: tr("  email/pgp direct contact & key", "  email/pgp contact direct et clé") },
+        { type: "output", text: tr("  cv/clear  resume link or reset", "  cv/clear  lien CV ou vider") },
       ];
 
     case "labs":
     case "projects":
       return [
-        { type: "output", text: tr("[01] hardened-flask-app: Vault dynamic DB creds, Chainguard, seccomp, SAST/SCA/DAST CI", "[01] hardened-flask-app : secrets dynamiques Vault, Chainguard, seccomp, CI SAST/SCA/DAST") },
+        { type: "output", text: tr("[01] hardened-flask-app", "[01] hardened-flask-app") },
+        { type: "output", text: tr("     Vault 1h DB creds · Chainguard · seccomp · 5-job CI", "     Vault 1 h · Chainguard · seccomp · CI 5 jobs") },
         { type: "output", text: "     https://github.com/xoudev/hardened-flask-app" },
-        { type: "output", text: tr("[02] hardened-azure-infrastructure: Terraform 1.17, secretless Entra ID OIDC, private PostgreSQL", "[02] hardened-azure-infrastructure : Terraform 1.17, OIDC Entra ID sans secret, PostgreSQL privé") },
+        { type: "output", text: tr("[02] hardened-azure-infrastructure", "[02] hardened-azure-infrastructure") },
+        { type: "output", text: tr("     Terraform 1.17 · secretless Entra OIDC · private PG", "     Terraform 1.17 · OIDC Entra sans secret · PG privé") },
         { type: "output", text: "     https://github.com/xoudev/hardened-azure-infrastructure" },
-        { type: "output", text: tr("[03] hune: anti-Kaseya RMM architecture, offline Ed25519 double-signing & outbound mTLS", "[03] hune : architecture RMM anti-Kaseya, double signature Ed25519 hors ligne et mTLS sortant") },
+        { type: "output", text: tr("[03] hune · anti-Kaseya RMM (Ed25519 + outbound mTLS)", "[03] hune · RMM anti-Kaseya (Ed25519 + mTLS sortant)") },
       ];
 
     case "about":
     case "whoami":
       return [
-        { type: "output", text: `${profile.fullName} · ${profile.city}` },
-        { type: "output", text: tr("Security Engineering & DevSecOps · ISO 27001 PMO @ Arvato · Guardia MSc", "Ingénierie Sécurité et DevSecOps · PMO ISO 27001 @ Arvato · Mastère Guardia") },
+        { type: "output", text: `${profile.fullName} · ${profile.city}, FR` },
+        { type: "output", text: tr("Security Engineering & DevSecOps · ISO 27001 PMO @ Arvato", "Ingénierie Sécurité & DevSecOps · PMO ISO 27001 @ Arvato") },
         { type: "output", text: t(profile.bio) },
-        { type: "output", text: tr(`next availability: ${profile.available.en}`, `disponible à partir de : ${profile.available.fr}`) },
+        { type: "output", text: tr(`full-time availability: ${profile.available.en}`, `disponibilité CDI : ${profile.available.fr}`) },
       ];
 
     case "hire":
       return [
-        { type: "output", text: tr("currently: ISMS apprentice & ISO 27001 PMO @ Arvato, Oct 2025 to Sept 2028.", "en poste : alternant SMSI et PMO ISO 27001 @ Arvato, oct. 2025 à sept. 2028.") },
-        { type: "output", text: tr("now: Mastère offensive/defensive in apprenticeship, 2026 to 2028, same host company.", "en cours : Mastère offensif/défensif en alternance, 2026 à 2028, même entreprise d'accueil.") },
+        { type: "output", text: tr("now: ISMS apprentice & ISO 27001 PMO @ Arvato (2025-2028).", "actuel : alternant SMSI & PMO ISO 27001 @ Arvato (2025-2028).") },
+        { type: "output", text: tr("study: Mastère Expert Cybersecurity @ Guardia (2026-2028).", "études : Mastère Expert Cybersécurité @ Guardia (2026-2028).") },
         { type: "output", text: tr(`open to full-time from ${profile.available.en}. happy to talk before then.`, `ouvert à un CDI dès ${profile.available.fr}. ravi d'échanger d'ici là.`) },
-        { type: "output", text: tr("target roles: Security Engineer or DevSecOps (CI/CD, containers, cloud IaC), with GRC / ISO 27001 as governance foundation.", "postes visés : Ingénieur Sécurité ou DevSecOps (CI/CD, conteneurs, IaC cloud), avec un socle GRC / ISO 27001.") },
-        { type: "output", text: tr(`contact: ${profile.email}`, `contact : ${profile.email}`) },
+        { type: "output", text: tr("target: Security Engineer / DevSecOps (CI/CD, cloud IaC, K8s).", "cible : Ingénieur Sécurité / DevSecOps (CI/CD, IaC cloud, K8s).") },
+        { type: "output", text: `mailto: ${profile.email}` },
       ];
 
     case "email":
@@ -218,16 +220,15 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
 
     case "cv":
       return [
-        { type: "output", text: tr(`cv: ${profile.siteUrl}${localePath("en", docPath(CV_DOC))} (pdf: ${t(profile.cvUrl)})`, `cv consultable sur ${profile.siteUrl}${localePath("fr", docPath(CV_DOC))} (pdf : ${t(profile.cvUrl)})`) },
-        { type: "output", text: tr("compiled from source: see scripts/build-cv.mjs", "compilé depuis les sources : voir scripts/build-cv.mjs") },
+        { type: "output", text: tr(`cv: ${profile.siteUrl}${localePath("en", docPath(CV_DOC))} (pdf: ${t(profile.cvUrl)})`, `cv : ${profile.siteUrl}${localePath("fr", docPath(CV_DOC))} (pdf : ${t(profile.cvUrl)})`) },
+        { type: "output", text: tr("compiled from source: scripts/build-cv.mjs", "compilé depuis les sources : scripts/build-cv.mjs") },
       ];
 
     case "xp":
     case "experience":
       return profile.experience.flatMap((e, i) => [
-        { type: "output" as const, text: `[${i + 1}] ${t(e.title)} · ${e.company}` },
-        { type: "output" as const, text: `    ${t(e.period)}` },
-        ...t<readonly string[]>(e.focus).map((f) => ({ type: "output" as const, text: `    · ${f}` })),
+        { type: "output" as const, text: `[${i + 1}] ${t(e.title)} · ${e.company} (${t(e.period)})` },
+        ...t<readonly string[]>(e.focus).slice(0, 2).map((f) => ({ type: "output" as const, text: `    · ${f}` })),
       ]);
 
     case "edu":
@@ -240,23 +241,23 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
     case "certs":
     case "certifications":
       return [
-        { type: "output" as const, text: tr("certifications:", "certifications :") },
-        ...profile.certifications.map((c) => ({
+        { type: "output" as const, text: tr("certifications & roadmap:", "certifications et trajectoire :") },
+        ...clearances.map((c) => ({
           type: "output" as const,
-          text: `  ${t(c.name)} · ${t(c.status)}`,
+          text:
+            c.status === "GRANTED"
+              ? `  [OK] ${t(c.title)} · ${c.date}${c.score ? ` · ${c.score}` : ""}`
+              : `  [..] ${t(c.title)} · ${c.date}`,
         })),
       ];
 
     case "skills": {
       const s = profile.skills;
       return [
-        { type: "output" as const, text: `devsecops      ${s.devSecOps.join(" · ")}` },
-        { type: "output" as const, text: `cybersecurity  ${s.cybersecurity.slice(0, 6).join(" · ")}` },
-        { type: "output" as const, text: `               ${s.cybersecurity.slice(6).join(" · ")}` },
-        { type: "output" as const, text: `infra          ${s.infrastructure.join(" · ")}` },
-        { type: "output" as const, text: `dev            ${s.development.join(" · ")}` },
-        { type: "output" as const, text: `offensive      ${s.offensive.join(" · ")}` },
-        { type: "output" as const, text: `re             ${s.reverseEngineering.join(" · ")}` },
+        { type: "output" as const, text: `devsecops  ${s.devSecOps.join(" · ")}` },
+        { type: "output" as const, text: `security   ${s.cybersecurity.slice(0, 6).join(" · ")}` },
+        { type: "output" as const, text: `infra      ${s.infrastructure.join(" · ")}` },
+        { type: "output" as const, text: `dev        ${s.development.slice(0, 8).join(" · ")}` },
       ];
     }
 
@@ -283,17 +284,15 @@ function runCommand(raw: string, t: T, tr: Tr, history: string[] = []): OutputLi
   }
 }
 
-// Detects URLs and email addresses and wraps them in <a> tags.
-// Using a capture group in split() includes the matches in the resulting array.
 const LINK_RE = /(https?:\/\/\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,})/gi;
 
 function renderWithLinks(text: string): React.ReactNode {
   const parts = text.split(LINK_RE);
-  if (parts.length === 1) return text; // no links — fast path
+  if (parts.length === 1) return text;
   return (
     <>
       {parts.map((part, i) => {
-        if (i % 2 === 0) return part || null; // plain text
+        if (i % 2 === 0) return part || null;
         const isEmail = !part.startsWith("http");
         return (
           <a
@@ -311,56 +310,83 @@ function renderWithLinks(text: string): React.ReactNode {
   );
 }
 
+const QUICK_COMMANDS = ["labs", "neofetch", "hire", "certs", "skills", "help", "clear"] as const;
+
 export function SectionHandshake() {
   const sectionRef = useRef<HTMLElement>(null);
-  const windowRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const booted = useRef(false);
   const [output, setOutput] = useState<OutputLine[]>([]);
   const [inputVal, setInputVal] = useState("");
-  // Arrow-up/down command history, like a real shell.
+  const [copied, setCopied] = useState<"email" | "pgp" | null>(null);
   const history = useRef<string[]>([]);
   const historyPos = useRef(-1);
   const prefersReduced = useReducedMotion();
-  const { t, tr } = useT();
+  const { t, tr, lp } = useT();
 
-  // Keep the latest locale helpers reachable from effects/handlers without
-  // re-running the boot sequence on locale change.
   const i18nRef = useRef({ t, tr });
-  i18nRef.current = { t, tr };
+  useEffect(() => {
+    i18nRef.current = { t, tr };
+  }, [t, tr]);
 
   const focusInput = useCallback(() => inputRef.current?.focus(), []);
 
-  // What the boot sequence will have typed: the sizing ghost under the log
-  // (see the render) holds the window at that height from the first paint.
+  const copyValue = useCallback(async (kind: "email" | "pgp", value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      playTone("lock");
+      setCopied(kind);
+      window.setTimeout(() => setCopied((curr) => (curr === kind ? null : curr)), 2200);
+    } catch {
+      // Clipboard blocked: keep silent fallback
+    }
+  }, []);
+
   const bootLines = useMemo<OutputLine[]>(
-    () => [...buildWelcome(tr), { type: "input", text: "help" }, ...runCommand("help", t, tr)],
+    () => [
+      ...buildWelcome(tr),
+      { type: "input", text: "whoami" },
+      ...runCommand("whoami", t, tr),
+      { type: "input", text: "labs" },
+      ...runCommand("labs", t, tr),
+    ],
     [t, tr],
   );
+
+  const lineColor = (type: OutputLine["type"]): string => {
+    switch (type) {
+      case "input":
+        return "var(--color-bone)";
+      case "error":
+        return "var(--color-blood)";
+      case "system":
+        return "var(--color-ash)";
+      default:
+        return "rgba(242,239,232,0.78)";
+    }
+  };
 
   const renderLine = (line: OutputLine, i: number) => (
     <div
       key={i}
-      // Art lines (with per-segment colouring) never wrap, so their
-      // alignment survives on narrow screens; prose still wraps.
-      style={{ color: lineColor(line.type), userSelect: "text", whiteSpace: line.parts ? "pre" : "pre-wrap" }}
+      style={{
+        color: lineColor(line.type),
+        userSelect: "text",
+        whiteSpace: line.parts ? "pre" : "pre-wrap",
+      }}
     >
       {line.type === "input" ? (
         <span>
-          <span
-            style={{
-              color: "var(--color-blood)",
-              textShadow: "0 0 10px rgba(255,107,26,0.45)",
-            }}
-          >
-            visitor@nullsec:~$
-          </span>{" "}
+          <span style={{ color: "var(--color-blood)" }}>visitor@nullsec:~$</span>{" "}
           {line.text}
         </span>
       ) : line.parts ? (
         line.parts.map((p, j) => (
-          <span key={j} style={{ color: p.color }}>{p.text}</span>
+          <span key={j} style={{ color: p.color }}>
+            {p.text}
+          </span>
         ))
       ) : (
         renderWithLinks(line.text)
@@ -368,26 +394,23 @@ export function SectionHandshake() {
     </div>
   );
 
-  // Auto-scroll to bottom on new output
   useEffect(() => {
     if (terminalRef.current) {
       terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
     }
   }, [output]);
 
-  // Boot sequence — plays once when section enters viewport. `help` runs by
-  // itself after the welcome so the window is never a big empty box and every
-  // visitor discovers the commands without typing.
   useEffect(() => {
-    const autoHelp = (): OutputLine[] => [
-      { type: "input", text: "help" },
-      ...runCommand("help", i18nRef.current.t, i18nRef.current.tr),
+    const initialRun = (): OutputLine[] => [
+      { type: "input", text: "whoami" },
+      ...runCommand("whoami", i18nRef.current.t, i18nRef.current.tr),
+      { type: "input", text: "labs" },
+      ...runCommand("labs", i18nRef.current.t, i18nRef.current.tr),
     ];
 
     if (prefersReduced) {
-      // Show the welcome + help output immediately; soft-fade the window in.
-      setOutput([...buildWelcome(i18nRef.current.tr), ...autoHelp()]);
-      return softReveal([windowRef.current]);
+      setOutput([...buildWelcome(i18nRef.current.tr), ...initialRun()]);
+      return softReveal([gridRef.current]);
     }
 
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -398,31 +421,29 @@ export function SectionHandshake() {
         booted.current = true;
         observer.disconnect();
 
-        // Window entrance
-        if (windowRef.current) {
+        if (gridRef.current) {
           gsap.fromTo(
-            windowRef.current,
-            { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }
+            gridRef.current,
+            { opacity: 0, y: 18 },
+            { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" },
           );
         }
 
-        // Staggered welcome lines, then the auto-run help
         const welcome = buildWelcome(i18nRef.current.tr);
         welcome.forEach((line, i) => {
           timers.push(
             setTimeout(() => {
               setOutput((prev) => [...prev, line]);
-            }, 350 + i * 260)
+            }, 220 + i * 220),
           );
         });
         timers.push(
           setTimeout(() => {
-            setOutput((prev) => [...prev, ...autoHelp()]);
-          }, 350 + welcome.length * 260 + 300)
+            setOutput((prev) => [...prev, ...initialRun()]);
+          }, 220 + welcome.length * 220 + 240),
         );
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
 
     if (sectionRef.current) observer.observe(sectionRef.current);
@@ -434,8 +455,6 @@ export function SectionHandshake() {
 
   const execute = useCallback((raw: string) => {
     const { t: tt, tr: ttr } = i18nRef.current;
-    // The undocumented command shares its payload with the Konami egg, so it
-    // raises the same full-screen incident rather than a lonely banner.
     if (raw.trim().toLowerCase().split(/\s+/)[0] === "twerk") fireTwerk();
     if (raw.trim()) {
       history.current.push(raw);
@@ -446,7 +465,7 @@ export function SectionHandshake() {
     setOutput((prev) =>
       isClear
         ? buildWelcome(ttr)
-        : [...prev, { type: "input" as const, text: raw }, ...result]
+        : [...prev, { type: "input" as const, text: raw }, ...result],
     );
   }, []);
 
@@ -457,7 +476,6 @@ export function SectionHandshake() {
     execute(raw);
   };
 
-  // Shell-style history navigation on the input.
   const handleInputKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const h = history.current;
     if (e.key === "ArrowUp") {
@@ -481,306 +499,207 @@ export function SectionHandshake() {
     }
   };
 
-  const lineColor = (type: OutputLine["type"]): string => {
-    switch (type) {
-      case "input":
-        return "var(--color-bone)";
-      case "error":
-        return "var(--color-blood)";
-      case "system":
-        return "var(--color-ash)";
-      default:
-        return "rgba(242,239,232,0.72)";
-    }
-  };
-
   return (
     <section
       id="handshake"
       ref={sectionRef}
       data-section-id={section("handshake").id}
-      aria-label={tr("Contact: Terminal", "Contact : terminal")}
-      style={{
-        backgroundColor: "var(--color-void)",
-        padding: "clamp(3rem, 6vw, 6rem) clamp(1.5rem, 4vw, 3rem)",
-        minHeight: "100svh",
-        display: "flex",
-        flexDirection: "column",
-        position: "relative",
-      }}
+      aria-label={tr("Contact and interactive shell", "Contact et shell interactif")}
+      className="hs-section"
     >
-      {/* Section label */}
-      <div
-        aria-hidden="true"
-        style={{
-          fontFamily: "var(--font-jetbrains-mono)",
-          fontSize: "0.75rem",
-          color: "var(--color-blood)",
-          letterSpacing: "0.1em",
-          marginBottom: "clamp(1.25rem, 2.5vw, 2rem)",
-        }}
-      >
+      {/* Eyebrow */}
+      <div className="hs-eyebrow" aria-hidden="true">
         {tr(sectionLabel("handshake", "en"), sectionLabel("handshake", "fr"))}
       </div>
 
-      {/* Closing statement — the page's final typographic beat. The tagline
-          gets its display-scale moment here, with a single blood word. */}
-      <h2
-        style={{
-          fontFamily: "var(--font-instrument-serif)",
-          fontStyle: "italic",
-          fontSize: "clamp(1.8rem, 4.5vw, 3.5rem)",
-          lineHeight: 1.05,
-          letterSpacing: "-0.02em",
-          color: "var(--color-bone)",
-          margin: "0 0 0.9rem",
-          maxWidth: "24ch",
-        }}
-      >
-        {tr("Let's talk ", "Discutons ")}
-        <span style={{ color: "var(--color-blood)" }}>
-          {tr("security", "sécurité")}
-        </span>
-        {tr(" or engineering.", " ou projets.")}
-      </h2>
-
-      {/* The email in plain sight — no command required. */}
-      <a
-        href={`mailto:${profile.email}`}
-        style={{
-          alignSelf: "flex-start",
-          fontFamily: "var(--font-jetbrains-mono)",
-          fontSize: "clamp(0.8rem, 1vw, 0.875rem)",
-          letterSpacing: "0.06em",
-          marginBottom: "clamp(1.5rem, 3vw, 2.5rem)",
-          padding: "0.4rem 0",
-        }}
-        className="hover-to-bone"
-      >
-        {"// "}{profile.email}
-      </a>
-
-      {/* ── Terminal window frame ── */}
-      <div
-        ref={windowRef}
-        className="terminal-frame"
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          border: "1px solid rgba(107,107,107,0.28)",
-          boxShadow: [
-            "inset 0 0 0 1px rgba(255,255,255,0.02)",
-            "0 20px 80px rgba(0,0,0,0.55)",
-            "0 0 120px rgba(255,107,26,0.04)",
-          ].join(", "),
-          overflow: "hidden",
-        }}
-      >
-        {/* ── Brutalist window header bar (square survey mark, no macOS dots) ── */}
-        <div
-          aria-hidden="true"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            height: "2.5rem",
-            padding: "0 1.25rem",
-            borderBottom: "1px solid rgba(107,107,107,0.18)",
-            backgroundColor: "rgba(107,107,107,0.05)",
-            flexShrink: 0,
-            position: "relative",
-          }}
-        >
-          <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
-            <span
-              style={{
-                display: "block",
-                width: 8,
-                height: 8,
-                backgroundColor: "var(--color-blood)",
-              }}
-            />
-            <span
-              style={{
-                fontFamily: "var(--font-jetbrains-mono)",
-                fontSize: "0.75rem",
-                color: "var(--color-bone)",
-                letterSpacing: "0.1em",
-              }}
-            >
-              NULLSH // SESSION
+      {/* Two-column editorial contact + focused interactive shell */}
+      <div ref={gridRef} className="hs-grid">
+        {/* ── Left column: Direct editorial contact sheet ── */}
+        <div className="hs-left">
+          <h2 className="hs-heading">
+            {tr("Let's talk ", "Discutons ")}
+            <span style={{ color: "var(--color-blood)" }}>
+              {tr("security", "sécurité")}
             </span>
+            {tr(" or engineering.", " ou projets.")}
+          </h2>
+
+          <p className="hs-lead">
+            {tr(
+              `ISMS apprentice and ISO 27001 PMO at Arvato. Happy to talk security engineering, DevSecOps, or labs today, and open to full-time roles from ${profile.available.en}.`,
+              `Alternant SMSI et PMO ISO 27001 chez Arvato. Disponible pour échanger autour de l'ingénierie sécurité, du DevSecOps ou de mes labs, et ouvert à un CDI dès ${profile.available.fr}.`,
+            )}
+          </p>
+
+          {/* Direct email strip with 1-click copy CTA */}
+          <div className="hs-email-bar">
+            <a
+              href={`mailto:${profile.email}`}
+              className="hs-email-link"
+            >
+              {profile.email}
+            </a>
+            <button
+              type="button"
+              onClick={() => void copyValue("email", profile.email)}
+              className="hs-copy-cta"
+              data-cursor="copy"
+            >
+              {copied === "email"
+                ? tr("COPIED ✓", "COPIÉ ✓")
+                : tr("COPY EMAIL", "COPIER")}
+            </button>
           </div>
 
-          <span
-            className="terminal-header-title"
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              transform: "translate(-50%, -50%)",
-              fontFamily: "var(--font-jetbrains-mono)",
-              fontSize: "0.75rem",
-              color: "var(--color-ash)",
-              letterSpacing: "0.08em",
-              whiteSpace: "nowrap",
-            }}
+          {/* Direct channels list (Swiss hairline rows with Bone sweep hover) */}
+          <div
+            className="hs-channels"
+            role="list"
+            aria-label={tr("Direct links", "Liens directs")}
           >
-            visitor@nullsec:~
-          </span>
+            <Link href={lp(docPath(CV_DOC))} className="hs-channel-row" role="listitem">
+              <span className="hs-channel-idx">01</span>
+              <span className="hs-channel-label">
+                {tr("CURRICULUM VITAE", "CURRICULUM VITAE")}
+              </span>
+              <span className="hs-channel-meta">
+                {tr("PDF · 1 PAGE (EN/FR)", "PDF · 1 PAGE (FR/EN)")}
+              </span>
+            </Link>
 
-          <span
-            style={{
-              fontFamily: "var(--font-jetbrains-mono)",
-              fontSize: "0.75rem",
-              color: "var(--color-ash)",
-              letterSpacing: "0.05em",
-            }}
-          >
-            v1.1.0
-          </span>
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hs-channel-row"
+              role="listitem"
+            >
+              <span className="hs-channel-idx">02</span>
+              <span className="hs-channel-label">GITHUB</span>
+              <span className="hs-channel-meta">github.com/{profile.handle}</span>
+            </a>
+
+            <a
+              href={profile.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hs-channel-row"
+              role="listitem"
+            >
+              <span className="hs-channel-idx">03</span>
+              <span className="hs-channel-label">LINKEDIN</span>
+              <span className="hs-channel-meta">in/jordan-turnaco</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => void copyValue("pgp", profile.pgpKey)}
+              className="hs-channel-row hs-channel-btn"
+              role="listitem"
+              data-cursor="pgp"
+            >
+              <span className="hs-channel-idx">04</span>
+              <span className="hs-channel-label">
+                {tr("PGP PUBLIC KEY", "CLÉ PUBLIQUE PGP")}
+              </span>
+              <span className="hs-channel-meta">
+                {copied === "pgp"
+                  ? tr("COPIED TO CLIPBOARD ✓", "COPIÉE ✓")
+                  : tr("COPY KEY BLOCK", "COPIER LE BLOC")}
+              </span>
+            </button>
+          </div>
+
+          {/* Grounded location / availability meta */}
+          <div className="hs-status-row">
+            <span>{`${profile.city.toUpperCase()}, FR`}</span>
+            <span>{tr(`FULL-TIME · ${profile.available.en.toUpperCase()}`, `CDI · ${profile.available.fr.toUpperCase()}`)}</span>
+          </div>
         </div>
 
-        {/* ── Content wrapper: scanlines + scroll ── */}
-        <div
-          style={{ position: "relative", flex: 1, overflow: "hidden" }}
-          onClick={focusInput}
-        >
-          {/* Scanline texture — fixed overlay, non-interactive */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              backgroundImage:
-                "repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px)",
-              pointerEvents: "none",
-              zIndex: 2,
-            }}
-          />
-
-          {/* Scrollable log — sits below scanline overlay */}
-          <div
-            ref={terminalRef}
-            className="terminal-scroll"
-            role="log"
-            aria-label={tr("Interactive terminal", "Terminal interactif")}
-            aria-live="polite"
-            style={{
-              height: "100%",
-              overflowY: "auto",
-              // Aligned art (neofetch) is wider than a phone: let it scroll
-              // horizontally instead of wrapping into a broken mess.
-              overflowX: "auto",
-              padding: "clamp(1rem, 2vw, 1.5rem)",
-              fontFamily: "var(--font-jetbrains-mono)",
-              fontSize: "clamp(0.8rem, 1vw, 0.9rem)",
-              lineHeight: 1.9,
-              letterSpacing: "0.03em",
-              position: "relative",
-              zIndex: 1,
-            }}
-          >
-            {/* The log over a sizing ghost (.terminal-log): the boot output as
-                it will stand once typed, invisible, in the same cell. The
-                window used to grow line by line as the boot typed, pushing
-                the chips and the footer down: a layout shift of 0.22 on a
-                phone, past the 0.1 a page is held to. */}
-            <div className="terminal-log">
-              <div aria-hidden="true" className="terminal-ghost">
-                {bootLines.map(renderLine)}
+        {/* ── Right column: Focused, proportion-locked interactive shell ── */}
+        <div className="hs-right">
+          <div className="hs-term-frame">
+            {/* Matte Swiss console bar */}
+            <div className="hs-term-head" aria-hidden="true">
+              <div className="hs-term-head-left">
+                <span className="hs-term-mark" />
+                <span className="hs-term-title">NULLSH // SHELL</span>
               </div>
-              <div className="terminal-lines">{output.map(renderLine)}</div>
+              <span className="hs-term-host">visitor@nullsec:~</span>
             </div>
 
-            {/* Input line */}
-            <form
-              onSubmit={handleSubmit}
-              className="terminal-input-row"
-              style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-              aria-label={tr("Terminal input", "Saisie du terminal")}
+            {/* Scrollable log — data-lenis-prevent keeps wheel inside console */}
+            <div
+              ref={terminalRef}
+              className="terminal-scroll hs-term-body"
+              role="log"
+              aria-label={tr("Interactive terminal", "Terminal interactif")}
+              aria-live="polite"
+              data-lenis-prevent=""
+              onClick={focusInput}
             >
-              <label
-                htmlFor="terminal-input"
-                style={{
-                  color: "var(--color-blood)",
-                  whiteSpace: "nowrap",
-                  textShadow: "0 0 10px rgba(255,107,26,0.45)",
-                }}
+              <div className="terminal-log">
+                <div aria-hidden="true" className="terminal-ghost">
+                  {bootLines.map(renderLine)}
+                </div>
+                <div className="terminal-lines">{output.map(renderLine)}</div>
+              </div>
+
+              <form
+                onSubmit={handleSubmit}
+                className="terminal-input-row hs-term-input-row"
+                aria-label={tr("Terminal input", "Saisie du terminal")}
               >
-                visitor@nullsec:~$
-              </label>
-              {/* Mirror layer shows the typed text + block cursor in normal
-                  flow (so the cursor always sits exactly after the text); the
-                  real input is overlaid and transparent, capturing typing and
-                  focus. The block is the focus cue — no coloured underline. */}
-              <span style={{ position: "relative", flex: 1, minWidth: 0, display: "inline-flex", alignItems: "center", overflow: "hidden" }}>
-                <span aria-hidden="true" style={{ whiteSpace: "pre", color: "var(--color-bone)" }}>{inputVal}</span>
-                <span aria-hidden="true" className="terminal-cursor">▋</span>
-                <input
-                  id="terminal-input"
-                  ref={inputRef}
-                  type="text"
-                  value={inputVal}
-                  onChange={(e) => setInputVal(e.target.value)}
-                  onKeyDown={handleInputKey}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  aria-label={tr("Terminal command input", "Saisie de commande du terminal")}
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    background: "transparent",
-                    border: "none",
-                    outline: "none",
-                    padding: 0,
-                    margin: 0,
-                    color: "transparent",
-                    caretColor: "transparent",
-                    fontFamily: "inherit",
-                    fontSize: "inherit",
-                    letterSpacing: "inherit",
-                  }}
-                />
-              </span>
-            </form>
+                <label htmlFor="terminal-input" className="hs-term-prompt">
+                  visitor@nullsec:~$
+                </label>
+                <span className="hs-term-mirror">
+                  <span aria-hidden="true" style={{ whiteSpace: "pre", color: "var(--color-bone)" }}>
+                    {inputVal}
+                  </span>
+                  <span aria-hidden="true" className="terminal-cursor">▋</span>
+                  <input
+                    id="terminal-input"
+                    ref={inputRef}
+                    type="text"
+                    value={inputVal}
+                    onChange={(e) => setInputVal(e.target.value)}
+                    onKeyDown={handleInputKey}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    data-1p-ignore="true"
+                    data-lpignore="true"
+                    data-bwignore="true"
+                    data-protonpass-ignore="true"
+                    aria-label={tr("Terminal command input", "Saisie de commande du terminal")}
+                    className="hs-term-input"
+                  />
+                </span>
+              </form>
+            </div>
+
+            {/* Docked command strip inside the frame bottom */}
+            <div
+              className="hs-term-bar"
+              aria-label={tr("Quick commands", "Commandes rapides")}
+              role="group"
+            >
+              {QUICK_COMMANDS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => execute(c)}
+                  className="hs-term-cmd"
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Quick command bar: accessible on desktop AND touch screens */}
-      <div
-        className="terminal-chips"
-        aria-label={tr("Quick commands", "Commandes rapides")}
-        role="group"
-      >
-        {["labs", "whoami", "hire", "skills", "cv", "email"].map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => execute(c)}
-            className="terminal-chip"
-          >
-            [ {c} ]
-          </button>
-        ))}
-      </div>
-
-      {/* Subtle closing prompt line above the monumental SiteFooter */}
-      <div
-        style={{
-          marginTop: "clamp(1.25rem, 2.5vw, 1.75rem)",
-          fontFamily: "var(--font-jetbrains-mono)",
-          fontSize: "0.75rem",
-          color: "var(--color-ash)",
-          letterSpacing: "0.06em",
-        }}
-      >
-        {tr(`// xoudev · ${profile.tagline.en.toLowerCase()}`, `// xoudev · ${profile.tagline.fr.toLowerCase()}`)}
       </div>
     </section>
   );
