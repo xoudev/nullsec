@@ -607,6 +607,10 @@ export const architectures: Record<string, ArchDiagram> = {
           en: "Mass ransomware dispatch following central RMM server compromise (Kaseya VSA scenario).",
           fr: "Propagation massive de rançongiciel après compromission du serveur RMM (scénario Kaseya VSA).",
         },
+        snippet: {
+          file: "spec/dual-signature-contract.txt",
+          code: `# Two independent Ed25519 signatures required on endpoint:\n1. script_sig   = Ed25519(offline_hw_key, sha256(script_body))\n2. dispatch_sig = Ed25519(hune_api_key, job_envelope)\n# Compromised server holds (2) only -> cannot forge (1)`,
+        },
       },
       {
         id: "hune-api",
@@ -691,6 +695,10 @@ export const architectures: Record<string, ArchDiagram> = {
           en: "Inbound attack surface on managed endpoints and stealth abuse of remote tools.",
           fr: "Surface d'attaque entrante sur les postes et détournement furtif de l'outil distant.",
         },
+        snippet: {
+          file: "spec/agent-refusal-list.txt",
+          code: `# Endpoint invariants (non-negotiable):\n- Inbound listening ports : 0 (outbound gRPC over mTLS only)\n- Verify BOTH Ed25519 signatures before exec\n- Never hide service/icon, never disable AV/EDR, never record silently`,
+        },
       },
     ],
     edges: [
@@ -719,6 +727,422 @@ export const architectures: Record<string, ArchDiagram> = {
           detail: {
             en: "Fleet agent verifies both Ed25519 signatures locally before execution and listens on zero inbound ports.",
             fr: "L'agent vérifie localement les deux signatures Ed25519 avant toute exécution et n'ouvre aucun port entrant.",
+          },
+        },
+      ],
+    },
+  },
+
+  "zero-trust-architecture": {
+    eyebrow: { en: "// INTERACTIVE ARCHITECTURE", fr: "// ARCHITECTURE INTERACTIVE" },
+    title: {
+      en: "Three-site Zero Trust segmentation, tiered AD and sovereign resilience",
+      fr: "Segmentation Zero Trust 3 sites, AD en tiering et résilience souveraine",
+    },
+    caption: {
+      en: "Select a node to inspect the EBIOS RM controls, flow matrix boundaries, and residual sovereignty trade-offs.",
+      fr: "Sélectionnez un nœud pour inspecter les mesures issues d'EBIOS RM, la matrice de flux et les arbitrages de souveraineté.",
+    },
+    nodes: [
+      {
+        id: "sites",
+        x: 18,
+        y: 34,
+        w: 212,
+        h: 108,
+        tag: "01 // WAN MESH",
+        title: "3 SITES IPSEC",
+        subtitle: { en: "AES-256-GCM · IKEv2", fr: "AES-256-GCM · IKEv2" },
+        role: {
+          en: "Links three operational logistics sites (150 users) via full-mesh IPSec IKEv2 tunnels over dual-carrier links.",
+          fr: "Relie trois sites logistiques en exploitation (150 utilisateurs) en maillage complet IPSec IKEv2 sur double opérateur.",
+        },
+        controls: {
+          en: [
+            "Full-mesh IPSec IKEv2 with AES-256-GCM encryption and Perfect Forward Secrecy",
+            "Dual-carrier failover links to protect warehouse dispatch availability",
+            "Zero unencrypted inter-site transport; traffic enters site firewalls only",
+          ],
+          fr: [
+            "Maillage IPSec IKEv2 complet en AES-256-GCM avec Perfect Forward Secrecy",
+            "Liens double opérateur en bascule automatique pour la continuité logistique",
+            "Aucun transport inter-sites en clair ; chaque flux passe par le pare-feu de site",
+          ],
+        },
+        riskMitigated: {
+          en: "WAN eavesdropping, single-link warehouse outage, and flat inter-site lateral propagation.",
+          fr: "Écoute WAN, coupure d'exploitation sur panne opérateur et propagation latérale à plat entre sites.",
+        },
+      },
+      {
+        id: "stormshield",
+        x: 334,
+        y: 34,
+        w: 212,
+        h: 108,
+        tag: "02 // PERIMETER",
+        title: "STORMSHIELD SNS",
+        subtitle: { en: "11 VLANs · Deny all", fr: "11 VLANs · Deny all" },
+        role: {
+          en: "ANSSI-qualified NGFW enforcing an 11-VLAN segmentation built from zero with a strict deny-by-default flow matrix.",
+          fr: "Pare-feu NGFW qualifié ANSSI appliquant une segmentation en 11 VLANs bâtie sur une matrice de flux en refus par défaut.",
+        },
+        controls: {
+          en: [
+            "11 isolated VLANs (users, servers, admin, DMZ, IoT/warehouse, backup, supervision)",
+            "Deny-by-default inter-VLAN matrix opening only documented business flows",
+            "Selected through written comparative evaluation prioritizing ANSSI qualification",
+          ],
+          fr: [
+            "11 VLANs isolés (utilisateurs, serveurs, admin, DMZ, entrepôt, sauvegardes, supervision)",
+            "Matrice inter-VLAN en refus par défaut n'ouvrant que les flux métier justifiés",
+            "Choisi via comparatif écrit intégrant la qualification ANSSI comme critère",
+          ],
+        },
+        riskMitigated: {
+          en: "Unrestricted east-west pivoting from a compromised warehouse or office workstation.",
+          fr: "Mouvement latéral est-ouest depuis un poste bureautique ou logistique compromis.",
+        },
+        snippet: {
+          file: "dossier/flow-matrix-policy.txt",
+          code: `# 11-VLAN Zero Trust baseline (Stormshield SNS):\nDEFAULT_POLICY : DENY ALL INTER-VLAN\nVLAN_USERS  -> VLAN_ADMIN   : DENY (must pass Teleport + MFA)\nVLAN_USERS  -> VLAN_BACKUP  : DENY (isolated WORM target)\nVLAN_IOT    -> VLAN_AD_T0   : DENY`,
+        },
+      },
+      {
+        id: "ad-tier",
+        x: 650,
+        y: 34,
+        w: 212,
+        h: 108,
+        tag: "03 // IDENTITY",
+        title: "HYBRID AD 0/1/2",
+        subtitle: { en: "PAW · MFA · Teleport", fr: "PAW · MFA · Teleport" },
+        role: {
+          en: "Separates directory identity into strict 0/1/2 tiers with hardened admin workstations, MFA, and a Teleport SSH bastion.",
+          fr: "Découpe l'Active Directory hybride en tiers 0/1/2 stricts avec postes d'administration durcis, MFA et bastion SSH Teleport.",
+        },
+        controls: {
+          en: [
+            "Tier 0 (Domain Controllers & PKI) strictly isolated from Tier 1 servers and Tier 2 endpoints",
+            "Privileged Access Workstations (PAW) + Teleport SSH bastion with session recording",
+            "Automated directory provisioning via PowerShell and MFA on all sensitive paths",
+          ],
+          fr: [
+            "Tier 0 (contrôleurs de domaine et PKI) isolé des serveurs Tier 1 et postes Tier 2",
+            "Postes d'administration durcis (PAW) et bastion SSH Teleport avec journalisation",
+            "Provisionnement annuaire automatisé en PowerShell et MFA sur tout accès sensible",
+          ],
+        },
+        riskMitigated: {
+          en: "Credential harvesting on user machines escalating to full Domain Admin compromise.",
+          fr: "Vol d'identifiants sur un poste utilisateur remontant jusqu'à la compromission du domaine.",
+        },
+      },
+      {
+        id: "proxmox",
+        x: 18,
+        y: 230,
+        w: 212,
+        h: 112,
+        tag: "04 // COMPUTE",
+        title: "PROXMOX VE HA",
+        subtitle: { en: "CIS · Ansible · 3 sites", fr: "CIS · Ansible · 3 sites" },
+        role: {
+          en: "Runs distributed, high-availability virtualisation clusters per site provisioned with idempotent Ansible playbooks.",
+          fr: "Exécute un cluster de virtualisation haute disponibilité par site, provisionné par playbooks Ansible idempotents.",
+        },
+        controls: {
+          en: [
+            "Distributed storage and cluster HA on each operational site",
+            "CIS Benchmark hardening verified by automated scanner rather than manual checklists",
+            "Idempotent Ansible playbooks ensuring repeatable, auditable server baselines",
+          ],
+          fr: [
+            "Stockage distribué et haute disponibilité sur chaque site d'exploitation",
+            "Durcissement CIS Benchmark vérifié par scanner automatisé plutôt que déclaratif",
+            "Playbooks Ansible idempotents garantissant un socle serveur reproductible",
+          ],
+        },
+        riskMitigated: {
+          en: "Configuration drift across sites and unhardened host operating systems.",
+          fr: "Dérive de configuration entre sites et systèmes hôtes insuffisamment durcis.",
+        },
+      },
+      {
+        id: "wazuh",
+        x: 334,
+        y: 230,
+        w: 212,
+        h: 112,
+        tag: "05 // DETECTION",
+        title: "WAZUH XDR",
+        subtitle: { en: "MITRE ATT&CK · Grafana", fr: "MITRE ATT&CK · Grafana" },
+        role: {
+          en: "Centralizes security telemetry with rules mapped to MITRE ATT&CK techniques alongside Prometheus and Grafana alerting.",
+          fr: "Centralise la télémétrie sécurité avec règles mappées sur MITRE ATT&CK, complétée par Prometheus et Grafana.",
+        },
+        controls: {
+          en: [
+            "Wazuh XDR detection rules mapped to concrete MITRE ATT&CK techniques from EBIOS RM",
+            "Prometheus and Grafana supervision with severity-routed alerting",
+            "Full control mapping against ISO 27001 Annex A and NIS2 requirements",
+          ],
+          fr: [
+            "Règles Wazuh XDR rattachées aux techniques MITRE ATT&CK issues d'EBIOS RM",
+            "Supervision Prometheus et Grafana avec routage d'alertes par criticité",
+            "Cartographie complète sur l'annexe A d'ISO 27001 et les exigences NIS2",
+          ],
+        },
+        riskMitigated: {
+          en: "Silent dwell time during multi-day lateral movement and blind infrastructure failures.",
+          fr: "Présence silencieuse prolongée lors d'un mouvement latéral et pannes non détectées.",
+        },
+      },
+      {
+        id: "backup",
+        x: 650,
+        y: 230,
+        w: 212,
+        h: 112,
+        tag: "06 // RESILIENCE",
+        title: "3-2-1 IMMUTABLE",
+        subtitle: { en: "Sovereign S3 · WORM", fr: "S3 souverain · WORM" },
+        role: {
+          en: "Protects recovery point objectives through a 3-2-1 backup chain ending in immutable, sovereign-hosted object storage.",
+          fr: "Garantit la reprise d'activité via une chaîne 3-2-1 aboutissant dans un stockage objet immuable hébergé en souverain.",
+        },
+        controls: {
+          en: [
+            "3-2-1 backup architecture isolated on a dedicated backup VLAN with no user access",
+            "Immutable sovereign object storage (WORM) resistant to ransomware deletion",
+            "Honest dossier conclusion costing out exit from the remaining US collaboration suite",
+          ],
+          fr: [
+            "Stratégie 3-2-1 isolée sur VLAN dédié sans aucun accès depuis les postes utilisateurs",
+            "Stockage objet souverain immuable (WORM) résistant à l'effacement par rançongiciel",
+            "Conclusion transparente chiffrant la sortie de la suite collaborative américaine restante",
+          ],
+        },
+        riskMitigated: {
+          en: "Ransomware backup wiping and unrecoverable multi-site operational shutdown.",
+          fr: "Destruction des sauvegardes par rançongiciel et arrêt prolongé des trois sites.",
+        },
+      },
+    ],
+    edges: [
+      { from: "sites", to: "stormshield", label: { en: "IPSec IKEv2", fr: "IPSec IKEv2" } },
+      { from: "stormshield", to: "ad-tier", label: { en: "VLANs · MFA", fr: "VLANs · MFA" } },
+      { from: "stormshield", to: "proxmox", label: { en: "flow matrix", fr: "matrice flux" } },
+      { from: "proxmox", to: "wazuh", label: { en: "ATT&CK logs", fr: "logs ATT&CK" }, dashed: true },
+      { from: "ad-tier", to: "wazuh", label: { en: "Tier 0 audit", fr: "audit Tier 0" }, dashed: true },
+      { from: "proxmox", to: "backup", label: { en: "3-2-1 WORM", fr: "3-2-1 WORM" }, dashed: true, route: "bottom" },
+    ],
+    threatPath: {
+      label: { en: "Lateral movement & ransomware containment", fr: "Simulation pivot latéral et rançongiciel" },
+      steps: [
+        {
+          nodeId: "stormshield",
+          edgeIndex: 2,
+          attack: { en: "1. Compromised workstation scans internal subnets", fr: "1. Un poste compromis scanne les sous-réseaux" },
+          verdict: { en: "BLOCKED BY 11-VLAN MATRIX", fr: "BLOQUÉ PAR MATRICE 11 VLANS" },
+          detail: {
+            en: "Stormshield SNS enforces deny-by-default inter-VLAN rules; admin and backup subnets reject direct traffic from user VLANs.",
+            fr: "Stormshield SNS applique le refus par défaut inter-VLAN ; les VLANs admin et sauvegarde rejettent tout flux direct utilisateur.",
+          },
+        },
+        {
+          nodeId: "ad-tier",
+          edgeIndex: 1,
+          attack: { en: "2. Attempt to escalate to Domain Admin", fr: "2. Tentative d'élévation vers Domain Admin" },
+          verdict: { en: "STOPPED BY AD TIERING", fr: "ARRÊTÉ PAR LE TIERING AD" },
+          detail: {
+            en: "Tier 0 credentials never authenticate on Tier 2 endpoints; administration requires a hardened PAW, MFA, and Teleport bastion.",
+            fr: "Aucun compte Tier 0 ne s'authentifie sur un poste Tier 2 ; l'administration impose PAW durci, MFA et bastion Teleport.",
+          },
+        },
+        {
+          nodeId: "wazuh",
+          edgeIndex: 3,
+          attack: { en: "3. Quiet credential dumping & lateral probing", fr: "3. Dumping discret et reconnaissance latérale" },
+          verdict: { en: "FLAGGED IN WAZUH XDR", fr: "DÉTECTÉ DANS WAZUH XDR" },
+          detail: {
+            en: "Firewall deny logs and host telemetry correlate against ATT&CK rules in Wazuh with severity-routed Grafana alerts.",
+            fr: "Les logs de refus pare-feu et la télémétrie hôte déclenchent les règles ATT&CK dans Wazuh avec alerte routée par criticité.",
+          },
+        },
+        {
+          nodeId: "backup",
+          edgeIndex: 5,
+          attack: { en: "4. Ransomware attempts to wipe backups", fr: "4. Le rançongiciel tente d'effacer les sauvegardes" },
+          verdict: { en: "PRESERVED BY IMMUTABLE WORM", fr: "PRÉSERVÉ PAR WORM IMMUABLE" },
+          detail: {
+            en: "Off-site sovereign object storage enforces immutability under the 3-2-1 plan, preserving clean recovery points.",
+            fr: "Le stockage objet souverain applique l'immutabilité dans la chaîne 3-2-1 et protège les points de restauration.",
+          },
+        },
+      ],
+    },
+  },
+
+  cyberlearn: {
+    eyebrow: { en: "// INTERACTIVE ARCHITECTURE", fr: "// ARCHITECTURE INTERACTIVE" },
+    title: {
+      en: "Row-level database isolation and automated lesson pipeline",
+      fr: "Isolation PostgreSQL par ligne (RLS) et pipeline de contenu",
+    },
+    caption: {
+      en: "Select a node to inspect how CyberLearn enforces fail-closed multi-tenant authorisation directly inside PostgreSQL.",
+      fr: "Sélectionnez un nœud pour inspecter comment CyberLearn impose une autorisation multi-tenant fail-closed directement dans PostgreSQL.",
+    },
+    nodes: [
+      {
+        id: "nextjs",
+        x: 18,
+        y: 124,
+        w: 212,
+        h: 116,
+        tag: "01 // APPLICATION",
+        title: "NEXT.JS 15 APP",
+        subtitle: { en: "Turborepo · DevSecOps", fr: "Turborepo · DevSecOps" },
+        role: {
+          en: "French-first learning platform delivering sequenced DevOps and DevSecOps tracks, streaks, quests, and learner analytics.",
+          fr: "Plateforme d'apprentissage French-first proposant des parcours DevOps et DevSecOps séquencés, quêtes et suivi de progression.",
+        },
+        controls: {
+          en: [
+            "Structured progression schema enforcing prerequisites across sequenced tracks",
+            "Treats the application layer as untrusted on its own for data isolation",
+            "Monorepo architecture keeping shared types and validation in sync",
+          ],
+          fr: [
+            "Schéma de progression structuré garantissant les prérequis entre parcours",
+            "Ne fait jamais confiance à la seule couche applicative pour isoler les données",
+            "Architecture monorepo maintenant types et validations synchronisés",
+          ],
+        },
+        riskMitigated: {
+          en: "Broken progression state and inconsistent client/server validation rules.",
+          fr: "Incohérences de progression et règles de validation divergentes entre client et serveur.",
+        },
+      },
+      {
+        id: "supabase-auth",
+        x: 334,
+        y: 36,
+        w: 212,
+        h: 112,
+        tag: "02 // IDENTITY",
+        title: "SUPABASE AUTH",
+        subtitle: { en: "Signed JWT · auth.uid()", fr: "JWT signé · auth.uid()" },
+        role: {
+          en: "Authenticates learners and attaches a cryptographically verified session identity to every database request.",
+          fr: "Authentifie les apprenants et attache une identité de session vérifiée cryptographiquement à chaque requête base.",
+        },
+        controls: {
+          en: [
+            "Verified JWT claims mapped directly into PostgreSQL session context",
+            "Strict separation between user-scoped client keys and privileged server paths",
+          ],
+          fr: [
+            "Claims JWT vérifiés injectés directement dans le contexte de session PostgreSQL",
+            "Séparation stricte entre clés utilisateur et chemins serveur privilégiés",
+          ],
+        },
+        riskMitigated: {
+          en: "Forged user IDs passed in request parameters or client-side session tampering.",
+          fr: "Falsification d'identifiant utilisateur dans les paramètres ou manipulation de session.",
+        },
+      },
+      {
+        id: "remotion",
+        x: 334,
+        y: 230,
+        w: 212,
+        h: 112,
+        tag: "03 // MEDIA PIPELINE",
+        title: "REMOTION + TTS",
+        subtitle: { en: "Scripts · ElevenLabs", fr: "Scripts · ElevenLabs" },
+        role: {
+          en: "Compiles written technical scripts into narrated lesson videos so a solo maintainer can sustain a full catalogue.",
+          fr: "Transforme des scripts techniques en leçons vidéo narrées afin qu'un créateur solo puisse maintenir tout le catalogue.",
+        },
+        controls: {
+          en: [
+            "Version-controlled lesson scripts compiled reproducibly into video assets",
+            "Decoupled from live learner database credentials and production user data",
+          ],
+          fr: [
+            "Scripts de leçons versionnés et compilés de manière reproductible en médias vidéo",
+            "Totalement découplé des identifiants de base de production et des données apprenants",
+          ],
+        },
+        riskMitigated: {
+          en: "Content pipeline coupling with production database secrets.",
+          fr: "Couplage du pipeline de génération média avec les secrets de base de production.",
+        },
+      },
+      {
+        id: "pg-rls",
+        x: 650,
+        y: 124,
+        w: 212,
+        h: 116,
+        tag: "04 // TRUST BOUNDARY",
+        title: "POSTGRESQL RLS",
+        subtitle: { en: "Fail-closed · Prisma", fr: "Fail-closed · Prisma" },
+        role: {
+          en: "Pushes authorisation all the way down to individual database rows so queries fail closed by default.",
+          fr: "Descend la frontière d'autorisation jusqu'à chaque ligne PostgreSQL pour que toute requête se referme par défaut.",
+        },
+        controls: {
+          en: [
+            "Row-Level Security enabled across tenant tables with explicit ownership predicates",
+            "Survives a buggy API route or an engineer forgetting a WHERE user_id clause",
+            "Tested explicitly to verify cross-tenant reads and mutations fail closed",
+          ],
+          fr: [
+            "Row-Level Security activée sur les tables utilisateur avec prédicats explicites",
+            "Résiste à une route d'API boguée ou à un filtre WHERE user_id oublié",
+            "Politiques testées pour prouver que toute lecture ou écriture croisée échoue",
+          ],
+        },
+        riskMitigated: {
+          en: "IDOR data leaks and cross-tenant exposure caused by application-layer authorisation bugs.",
+          fr: "Fuites IDOR et exposition inter-utilisateurs dues à un bug d'autorisation applicative.",
+        },
+        snippet: {
+          file: "supabase/rls-policy.sql",
+          code: `ALTER TABLE learner_progress ENABLE ROW LEVEL SECURITY;\n\nCREATE POLICY "learner_own_rows"\n  ON learner_progress FOR ALL\n  USING (auth.uid() = user_id)\n  WITH CHECK (auth.uid() = user_id);`,
+        },
+      },
+    ],
+    edges: [
+      { from: "nextjs", to: "supabase-auth", label: { en: "JWT session", fr: "session JWT" } },
+      { from: "supabase-auth", to: "pg-rls", label: { en: "auth.uid()", fr: "auth.uid()" } },
+      { from: "nextjs", to: "pg-rls", label: { en: "scoped query", fr: "requête filtrée" } },
+      { from: "remotion", to: "nextjs", label: { en: "video assets", fr: "médias vidéo" }, dashed: true },
+    ],
+    threatPath: {
+      label: { en: "IDOR & buggy API route walkthrough", fr: "Simulation IDOR et route API boguée" },
+      steps: [
+        {
+          nodeId: "nextjs",
+          edgeIndex: 2,
+          attack: { en: "1. API route forgets tenant filter on learner_id", fr: "1. Une route API oublie le filtre sur learner_id" },
+          verdict: { en: "DEFENCE DOES NOT RELY ON APP", fr: "DÉFENSE NON LIMITÉE À L'APP" },
+          detail: {
+            en: "Even if a route handler omits the WHERE user_id predicate, the request still hits PostgreSQL under the learner's JWT context.",
+            fr: "Même si un handler omet le filtre WHERE user_id, la requête arrive dans PostgreSQL sous le contexte JWT de l'apprenant.",
+          },
+        },
+        {
+          nodeId: "pg-rls",
+          edgeIndex: 1,
+          attack: { en: "2. Query tries to read another learner's rows", fr: "2. La requête tente de lire les lignes d'un tiers" },
+          verdict: { en: "FAIL-CLOSED AT ROW LEVEL", fr: "BLOQUÉ AU NIVEAU DES LIGNES" },
+          detail: {
+            en: "PostgreSQL RLS evaluates auth.uid() = user_id on every row and silently drops unauthorized records before they leave the engine.",
+            fr: "La RLS PostgreSQL évalue auth.uid() = user_id sur chaque ligne et écarte tout enregistrement non autorisé avant sortie.",
           },
         },
       ],

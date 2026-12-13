@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getT } from "@/lib/i18n-static";
@@ -147,21 +147,17 @@ export function DossierGrid({
     return orderedWork.filter((w) => active.match(w.category));
   }, [filter]);
 
-  // Keep activeSlug always inside the current filtered list.
-  useEffect(() => {
-    if (!items.some((i) => i.slug === activeSlug) && items[0]) {
-      setActiveSlug(items[0].slug);
-    }
-  }, [items, activeSlug]);
-
-  const activeIdx = Math.max(0, items.findIndex((i) => i.slug === activeSlug));
+  const effectiveSlug = items.some((i) => i.slug === activeSlug)
+    ? activeSlug
+    : (items[0]?.slug ?? "");
+  const activeIdx = Math.max(0, items.findIndex((i) => i.slug === effectiveSlug));
   const activeItem = items[activeIdx] ?? items[0];
 
   const selectIndex = (nextIdx: number) => {
     if (!items.length) return;
     const clamped = (nextIdx + items.length) % items.length;
     const next = items[clamped];
-    if (!next || next.slug === activeSlug) return;
+    if (!next || next.slug === effectiveSlug) return;
     playTone("tick");
     setActiveSlug(next.slug);
   };

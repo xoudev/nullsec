@@ -136,10 +136,13 @@ export function SectionToolkit({ evidence }: { evidence: ToolkitEvidence }) {
 
     rows.forEach((row) => { if (row) observer.observe(row); });
 
+    const titlesSnapshot = titleRefs.current;
+    const entriesSnapshot = entryRefs.current;
+
     return () => {
       observer.disconnect();
-      titleRefs.current.forEach((el) => el && gsap.killTweensOf(el));
-      entryRefs.current.forEach((items) => items?.forEach((el) => el && gsap.killTweensOf(el)));
+      titlesSnapshot.forEach((el) => el && gsap.killTweensOf(el));
+      entriesSnapshot.forEach((items) => items?.forEach((el) => el && gsap.killTweensOf(el)));
     };
   }, [prefersReduced]);
 
@@ -244,7 +247,6 @@ export function SectionToolkit({ evidence }: { evidence: ToolkitEvidence }) {
       <div>
         {toolkitDomains.map((domain, d) => {
           const side = d % 2 === 0 ? "left" : "right";
-          if (!entryRefs.current[d]) entryRefs.current[d] = [];
 
           const activeEntry =
             active && active[0] === d ? domain.entries[active[1]] : null;
@@ -316,7 +318,9 @@ export function SectionToolkit({ evidence }: { evidence: ToolkitEvidence }) {
                   {domain.entries.map((entry, e) => {
                     const isActive = active?.[0] === d && active?.[1] === e;
                     const setRef = (el: HTMLElement | null) => {
-                      if (el) entryRefs.current[d][e] = el;
+                      if (!el) return;
+                      if (!entryRefs.current[d]) entryRefs.current[d] = [];
+                      entryRefs.current[d][e] = el;
                     };
                     const enter = () => setActive([d, e]);
                     const leave = () =>
