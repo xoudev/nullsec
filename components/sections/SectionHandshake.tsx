@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { softReveal } from "@/lib/softReveal";
@@ -344,17 +344,6 @@ export function SectionHandshake() {
     }
   }, []);
 
-  const bootLines = useMemo<OutputLine[]>(
-    () => [
-      ...buildWelcome(tr),
-      { type: "input", text: "whoami" },
-      ...runCommand("whoami", t, tr),
-      { type: "input", text: "labs" },
-      ...runCommand("labs", t, tr),
-    ],
-    [t, tr],
-  );
-
   const lineColor = (type: OutputLine["type"]): string => {
     switch (type) {
       case "input":
@@ -639,12 +628,7 @@ export function SectionHandshake() {
               data-lenis-prevent=""
               onClick={focusInput}
             >
-              <div className="terminal-log">
-                <div aria-hidden="true" className="terminal-ghost">
-                  {bootLines.map(renderLine)}
-                </div>
-                <div className="terminal-lines">{output.map(renderLine)}</div>
-              </div>
+              <div className="terminal-lines">{output.map(renderLine)}</div>
 
               <form
                 onSubmit={handleSubmit}
